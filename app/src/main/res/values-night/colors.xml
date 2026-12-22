@@ -2,11 +2,14 @@
 <resources>
     <color name="amber_primary">#F59E0B</color>
     <color name="amber_glow">#FBBF24</color>
-    <color name="amber_soft">#452A08</color>
+    <color name="amber_soft">#33F59E0B</color>
     <color name="obsidian_bg">#141210</color>
     <color name="paper_light">#FAF7F2</color>
     <color name="widget_surface">#1E1B18</color>
-    <color name="widget_border">#443B31</color>
-    <color name="widget_text_primary">#F5F2EC</color>
-    <color name="widget_text_secondary">#B8B0A4</color>
+    <color name="widget_border">#33F59E0B</color>
+    <color name="widget_pill_bg">#1CFFFFFF</color>
+    <color name="widget_badge_bg">#29F59E0B</color>
+    <color name="widget_text_primary">#F7F4EF</color>
+    <color name="widget_text_secondary">#A8A199</color>
+    <color name="widget_quote_mark">#66F59E0B</color>
 </resources>

@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.qabsi.app.MainActivity
@@ -206,27 +207,42 @@ class QabsiWidgetProvider : AppWidgetProvider() {
 
             for (appWidgetId in appWidgetIds) {
                 val views = RemoteViews(context.packageName, R.layout.qabsi_widget)
+                views.setTextViewText(R.id.widget_brand, context.getString(R.string.app_name))
+
                 if (selectedNote != null) {
                     val sourceLabel = context.getString(SourceType.fromKey(selectedNote.sourceType).labelRes)
                     val typeLabel = context.getString(NoteType.fromKey(selectedNote.noteType).labelRes)
-                    views.setTextViewText(
-                        R.id.widget_badge,
-                        "${context.getString(R.string.app_name)} • $sourceLabel • $typeLabel"
-                    )
-                    views.setTextViewText(R.id.widget_quote, "“${selectedNote.content}”")
+                    views.setTextViewText(R.id.widget_badge, "$sourceLabel · $typeLabel")
+                    views.setViewVisibility(R.id.widget_badge, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_quote_mark, View.VISIBLE)
+
+                    val cleanQuote = selectedNote.content.trim()
+                    views.setTextViewText(R.id.widget_quote, cleanQuote)
+                    val textSizeSp = when {
+                        cleanQuote.length <= 45 -> 19f
+                        cleanQuote.length <= 120 -> 16f
+                        else -> 13.5f
+                    }
+                    views.setTextViewTextSize(R.id.widget_quote, TypedValue.COMPLEX_UNIT_SP, textSizeSp)
 
                     val baseTitle = selectedNote.bookTitle.ifBlank {
                         context.getString(R.string.quick_notes_label)
                     }
-                    val bookLine = if (selectedNote.pageNumber.isNotBlank()) {
-                        "$baseTitle • ${context.getString(R.string.page_short, selectedNote.pageNumber)}"
-                    } else {
-                        baseTitle
-                    }
-                    views.setTextViewText(R.id.widget_book, bookLine)
-                    views.setTextViewText(R.id.widget_counter, "${currentIndex + 1}/${filtered.size}")
+                    views.setTextViewText(R.id.widget_book, baseTitle)
 
-                    // Done button for pending Action items
+                    if (selectedNote.pageNumber.isNotBlank()) {
+                        views.setTextViewText(
+                            R.id.widget_page,
+                            "· ${context.getString(R.string.page_short, selectedNote.pageNumber)}"
+                        )
+                        views.setViewVisibility(R.id.widget_page, View.VISIBLE)
+                    } else {
+                        views.setViewVisibility(R.id.widget_page, View.GONE)
+                    }
+
+                    views.setTextViewText(R.id.widget_counter, "${currentIndex + 1}/${filtered.size}")
+                    views.setViewVisibility(R.id.widget_nav_capsule, View.VISIBLE)
+
                     if (selectedNote.noteType == NoteType.ACTION.key && !selectedNote.isActionDone) {
                         val doneIntent = Intent(context, QabsiWidgetProvider::class.java).apply {
                             action = ACTION_MARK_DONE
@@ -244,7 +260,6 @@ class QabsiWidgetProvider : AppWidgetProvider() {
                         views.setViewVisibility(R.id.widget_done_btn, View.GONE)
                     }
 
-                    // Open Link button if sourceUrl exists
                     if (selectedNote.sourceUrl.isNotBlank()) {
                         val normalized = UrlUtils.normalizeUrl(selectedNote.sourceUrl)
                         val linkIntent = Intent(Intent.ACTION_VIEW, Uri.parse(normalized)).apply {
@@ -262,17 +277,20 @@ class QabsiWidgetProvider : AppWidgetProvider() {
                         views.setViewVisibility(R.id.widget_link_btn, View.GONE)
                     }
                 } else {
-                    views.setTextViewText(R.id.widget_badge, context.getString(R.string.app_name))
+                    views.setViewVisibility(R.id.widget_badge, View.GONE)
+                    views.setViewVisibility(R.id.widget_quote_mark, View.GONE)
+                    views.setViewVisibility(R.id.widget_page, View.GONE)
+                    views.setViewVisibility(R.id.widget_done_btn, View.GONE)
+                    views.setViewVisibility(R.id.widget_link_btn, View.GONE)
+                    views.setViewVisibility(R.id.widget_nav_capsule, View.GONE)
                     views.setTextViewText(
                         R.id.widget_quote,
                         context.getString(
                             if (mode == MODE_ACTIONS) R.string.widget_empty_actions else R.string.widget_empty_body
                         )
                     )
+                    views.setTextViewTextSize(R.id.widget_quote, TypedValue.COMPLEX_UNIT_SP, 14f)
                     views.setTextViewText(R.id.widget_book, context.getString(R.string.widget_empty_title))
-                    views.setTextViewText(R.id.widget_counter, "")
-                    views.setViewVisibility(R.id.widget_done_btn, View.GONE)
-                    views.setViewVisibility(R.id.widget_link_btn, View.GONE)
                 }
 
                 views.setOnClickPendingIntent(R.id.widget_root, openAppPending)
