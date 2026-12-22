@@ -87,6 +87,7 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
 
     val notes by viewModel.allNotes.collectAsStateWithLifecycle()
     val bookTitles by viewModel.bookTitles.collectAsStateWithLifecycle()
+    val bookMetas by viewModel.bookMetas.collectAsStateWithLifecycle()
     val bookSummaries by viewModel.bookSummaries.collectAsStateWithLifecycle()
     val dueReviewNotes by viewModel.dueReviewNotes.collectAsStateWithLifecycle()
     val graphData by viewModel.graphData.collectAsStateWithLifecycle()
@@ -100,7 +101,6 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
     var showEditorSheet by remember { mutableStateOf(false) }
     var editingNote by remember { mutableStateOf<NoteEntity?>(null) }
 
-    // Bulk ReadEra TXT import dialog state
     var pendingTxtRaw by remember { mutableStateOf<String?>(null) }
     var importFallbackBook by remember { mutableStateOf("") }
     var importDefaultCategory by remember { mutableStateOf(BookCategory.OTHER) }
@@ -283,6 +283,7 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
 
             1 -> BookshelfScreen(
                 books = bookSummaries,
+                bookCovers = bookMetas,
                 onOpenBook = { title ->
                     viewModel.setBookFilter(title)
                     viewModel.setTypeFilter(null)
@@ -292,6 +293,18 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
                 onRenameBook = { oldTitle, newTitle, newCategory ->
                     viewModel.renameBook(oldTitle, newTitle, newCategory)
                     Toast.makeText(context, context.getString(R.string.bookshelf_renamed), Toast.LENGTH_SHORT).show()
+                },
+                onPickCoverUri = { title, uri ->
+                    viewModel.setBookCoverFromUri(title, uri) {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.bookshelf_cover_error),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                },
+                onRemoveCover = { title ->
+                    viewModel.removeBookCover(title)
                 },
                 onDeleteBook = { title ->
                     viewModel.deleteBook(title)
@@ -427,7 +440,7 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
                     showEditorSheet = false
                     editingNote = null
                 },
-                onSave = { content, bookTitle, bookCategory, noteType, personalNote, pageNumber, rawTags ->
+                onSave = { content, bookTitle, bookCategory, noteType, personalNote, pageNumber, rawTags, sourceType, sourceUrl ->
                     val current = editingNote
                     viewModel.saveNote(
                         existingId = current?.id ?: 0L,
@@ -438,6 +451,8 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
                         personalNote = personalNote,
                         pageNumber = pageNumber,
                         rawTags = rawTags,
+                        sourceType = sourceType,
+                        sourceUrl = sourceUrl,
                         isActionDone = current?.isActionDone ?: false,
                         completedAt = current?.completedAt,
                         createdAt = current?.createdAt,

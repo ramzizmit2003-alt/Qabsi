@@ -19,5 +19,7 @@ data class NoteEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val reviewIntervalDays: Int = 1,
     val nextReviewAt: Long = System.currentTimeMillis(),
-    val reviewCount: Int = 0
+    val reviewCount: Int = 0,
+    val sourceType: String = "book",
+    val sourceUrl: String = ""
 )

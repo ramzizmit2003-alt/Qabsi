@@ -25,14 +25,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.qabsi.app.model.UrlUtils
 import com.qabsi.app.ui.QabsiViewModel
 import com.qabsi.app.ui.components.NoteEditorForm
 import com.qabsi.app.ui.theme.QabsiTheme
 
 /**
  * Translucent Share Sheet overlay activity.
- * Receives text shared from ReadEra (or any reading app) and lets the user
- * pick the book title, category, note type, tags, and save in one tap.
+ * Receives text and URLs shared from ReadEra, browsers, or YouTube.
  */
 class ShareCaptureActivity : ComponentActivity() {
     private val viewModel: QabsiViewModel by viewModels()
@@ -45,6 +45,7 @@ class ShareCaptureActivity : ComponentActivity() {
         } else {
             ""
         }
+        val detectedUrl = UrlUtils.extractFirstUrl(sharedText)
 
         setContent {
             QabsiTheme {
@@ -74,11 +75,12 @@ class ShareCaptureActivity : ComponentActivity() {
                     ) {
                         NoteEditorForm(
                             initialQuote = sharedText,
+                            initialUrl = detectedUrl,
                             existingBooks = bookTitles,
                             titleText = stringResource(R.string.save_to_qabsi),
                             saveButtonText = stringResource(R.string.save),
                             onCancel = { finish() },
-                            onSave = { content, bookTitle, bookCategory, noteType, personalNote, pageNumber, rawTags ->
+                            onSave = { content, bookTitle, bookCategory, noteType, personalNote, pageNumber, rawTags, sourceType, sourceUrl ->
                                 viewModel.saveNote(
                                     content = content,
                                     bookTitle = bookTitle,
@@ -87,6 +89,8 @@ class ShareCaptureActivity : ComponentActivity() {
                                     personalNote = personalNote,
                                     pageNumber = pageNumber,
                                     rawTags = rawTags,
+                                    sourceType = sourceType,
+                                    sourceUrl = sourceUrl,
                                     onSaved = {
                                         Toast.makeText(
                                             this@ShareCaptureActivity,

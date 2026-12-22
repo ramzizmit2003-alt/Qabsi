@@ -3,6 +3,20 @@ package com.qabsi.app.model
 import androidx.annotation.StringRes
 import com.qabsi.app.R
 
+enum class SourceType(val key: String, @StringRes val labelRes: Int) {
+    BOOK("book", R.string.source_book),
+    ARTICLE("article", R.string.source_article),
+    VIDEO("video", R.string.source_video),
+    PODCAST("podcast", R.string.source_podcast),
+    FREE_NOTE("free_note", R.string.source_free_note);
+
+    companion object {
+        fun fromKey(key: String?): SourceType {
+            return entries.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: BOOK
+        }
+    }
+}
+
 enum class NoteType(val key: String, @StringRes val labelRes: Int) {
     IDEA("idea", R.string.type_idea),
     QUOTE("quote", R.string.type_quote),
@@ -28,6 +42,26 @@ enum class BookCategory(val key: String, @StringRes val labelRes: Int) {
     companion object {
         fun fromKey(key: String?): BookCategory {
             return entries.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: OTHER
+        }
+    }
+}
+
+object UrlUtils {
+    private val URL_REGEX = Regex("https?://[^\\s]+", RegexOption.IGNORE_CASE)
+
+    fun extractFirstUrl(text: String): String {
+        return URL_REGEX.find(text)?.value?.trimEnd('.', ',', ';', ')', ']') ?: ""
+    }
+
+    fun normalizeUrl(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return ""
+        return if (trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+        ) {
+            trimmed
+        } else {
+            "https://$trimmed"
         }
     }
 }

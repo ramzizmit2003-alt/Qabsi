@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -33,12 +36,15 @@ import com.qabsi.app.R
 import com.qabsi.app.data.NoteEntity
 import com.qabsi.app.model.BookCategory
 import com.qabsi.app.model.NoteType
+import com.qabsi.app.model.SourceType
 import com.qabsi.app.model.TagUtils
+import com.qabsi.app.model.UrlUtils
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NoteEditorForm(
     initialQuote: String = "",
+    initialUrl: String = "",
     editingNote: NoteEntity? = null,
     existingBooks: List<String>,
     titleText: String,
@@ -51,15 +57,34 @@ fun NoteEditorForm(
         noteType: String,
         personalNote: String,
         pageNumber: String,
-        rawTags: String
+        rawTags: String,
+        sourceType: String,
+        sourceUrl: String
     ) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var quote by remember(editingNote?.id, initialQuote) {
         mutableStateOf(editingNote?.content ?: initialQuote)
     }
+    var sourceType by remember(editingNote?.id) {
+        mutableStateOf(
+            if (editingNote != null) {
+                SourceType.fromKey(editingNote.sourceType)
+            } else if (initialUrl.isNotBlank() || UrlUtils.extractFirstUrl(initialQuote).isNotBlank()) {
+                SourceType.ARTICLE
+            } else {
+                SourceType.BOOK
+            }
+        )
+    }
     var bookTitle by remember(editingNote?.id) {
         mutableStateOf(editingNote?.bookTitle ?: "")
+    }
+    var sourceUrl by remember(editingNote?.id, initialUrl) {
+        mutableStateOf(
+            editingNote?.sourceUrl?.ifBlank { "" }
+                ?: initialUrl.ifBlank { UrlUtils.extractFirstUrl(initialQuote) }
+        )
     }
     var category by remember(editingNote?.id) {
         mutableStateOf(BookCategory.fromKey(editingNote?.bookCategory))
@@ -78,6 +103,8 @@ fun NoteEditorForm(
     }
     var errorMessage by remember { mutableStateOf<Int?>(null) }
 
+    val isTitleOptional = sourceType == SourceType.FREE_NOTE
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -91,6 +118,27 @@ fun NoteEditorForm(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
+
+        Text(
+            text = stringResource(R.string.label_source_type),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            SourceType.entries.forEach { src ->
+                FilterChip(
+                    selected = sourceType == src,
+                    onClick = {
+                        sourceType = src
+                        errorMessage = null
+                    },
+                    label = { Text(stringResource(src.labelRes)) }
+                )
+            }
+        }
 
         OutlinedTextField(
             value = quote,
@@ -112,14 +160,21 @@ fun NoteEditorForm(
                 bookTitle = it
                 errorMessage = null
             },
-            label = { Text(stringResource(R.string.label_book_title)) },
+            label = {
+                Text(
+                    stringResource(
+                        if (isTitleOptional) R.string.label_book_title_optional
+                        else R.string.label_book_title
+                    )
+                )
+            },
             placeholder = { Text(stringResource(R.string.hint_book_title)) },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth()
         )
 
-        if (existingBooks.isNotEmpty()) {
+        if (existingBooks.isNotEmpty() && !isTitleOptional) {
             val filteredSuggestions = existingBooks.filter {
                 bookTitle.isBlank() || it.contains(bookTitle.trim(), ignoreCase = true)
             }.take(8)
@@ -139,6 +194,17 @@ fun NoteEditorForm(
                 }
             }
         }
+
+        OutlinedTextField(
+            value = sourceUrl,
+            onValueChange = { sourceUrl = it },
+            label = { Text(stringResource(R.string.label_source_url)) },
+            placeholder = { Text(stringResource(R.string.hint_source_url)) },
+            leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
+        )
 
         Text(
             text = stringResource(R.string.label_note_type),
@@ -231,7 +297,7 @@ fun NoteEditorForm(
                 onClick = {
                     when {
                         quote.isBlank() -> errorMessage = R.string.error_empty_quote
-                        bookTitle.isBlank() -> errorMessage = R.string.error_empty_book
+                        !isTitleOptional && bookTitle.isBlank() -> errorMessage = R.string.error_empty_book
                         else -> onSave(
                             quote,
                             bookTitle,
@@ -239,7 +305,9 @@ fun NoteEditorForm(
                             noteType.key,
                             personalNote,
                             pageNumber,
-                            tagsInput
+                            tagsInput,
+                            sourceType.key,
+                            sourceUrl
                         )
                     }
                 },

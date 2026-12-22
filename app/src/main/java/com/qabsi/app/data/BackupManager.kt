@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object BackupManager {
-    private const val BACKUP_VERSION = 2
+    private const val BACKUP_VERSION = 3
 
     fun serializeToJson(notes: List<NoteEntity>): String {
         val root = JSONObject()
@@ -28,6 +28,8 @@ object BackupManager {
             obj.put("reviewIntervalDays", note.reviewIntervalDays)
             obj.put("nextReviewAt", note.nextReviewAt)
             obj.put("reviewCount", note.reviewCount)
+            obj.put("sourceType", note.sourceType)
+            obj.put("sourceUrl", note.sourceUrl)
             arr.put(obj)
         }
         root.put("notes", arr)
@@ -42,12 +44,11 @@ object BackupManager {
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
             val content = obj.optString("content", "").trim()
-            val bookTitle = obj.optString("bookTitle", "").trim()
-            if (content.isEmpty() || bookTitle.isEmpty()) continue
+            if (content.isEmpty()) continue
             list.add(
                 NoteEntity(
                     content = content,
-                    bookTitle = bookTitle,
+                    bookTitle = obj.optString("bookTitle", "").trim(),
                     bookCategory = obj.optString("bookCategory", "other"),
                     noteType = obj.optString("noteType", "quote"),
                     personalNote = obj.optString("personalNote", ""),
@@ -60,7 +61,9 @@ object BackupManager {
                     createdAt = obj.optLong("createdAt", now),
                     reviewIntervalDays = obj.optInt("reviewIntervalDays", 1).coerceAtLeast(1),
                     nextReviewAt = obj.optLong("nextReviewAt", now),
-                    reviewCount = obj.optInt("reviewCount", 0).coerceAtLeast(0)
+                    reviewCount = obj.optInt("reviewCount", 0).coerceAtLeast(0),
+                    sourceType = obj.optString("sourceType", "book"),
+                    sourceUrl = obj.optString("sourceUrl", "")
                 )
             )
         }

@@ -23,7 +23,7 @@
     <string name="edit">Edit</string>
     <string name="close">Close</string>
     <string name="share">Share</string>
-    <string name="search_hint">Search quotes, books, or #tags…</string>
+    <string name="search_hint">Search quotes, sources, or #tags…</string>
     <string name="all">All</string>
     <string name="add_note">Add Note</string>
     <string name="edit_note">Edit Note</string>
@@ -33,20 +33,33 @@
     <string name="confirm_delete_title">Delete this note?</string>
     <string name="confirm_delete_body">This will permanently remove it from your device.</string>
 
+    <!-- Source Types -->
+    <string name="label_source_type">Source type</string>
+    <string name="source_book">Book</string>
+    <string name="source_article">Article</string>
+    <string name="source_video">Video</string>
+    <string name="source_podcast">Podcast</string>
+    <string name="source_free_note">Quick Note</string>
+    <string name="quick_notes_label">Quick Notes</string>
+
     <!-- Note Editor -->
     <string name="label_quote_text">Quote or note</string>
-    <string name="hint_quote_text">Write or paste a passage from your book…</string>
-    <string name="label_book_title">Book title</string>
+    <string name="hint_quote_text">Write or paste a passage or idea…</string>
+    <string name="label_book_title">Book / Source title</string>
+    <string name="label_book_title_optional">Source title (optional)</string>
     <string name="hint_book_title">e.g. Atomic Habits</string>
-    <string name="label_book_category">Book category</string>
+    <string name="label_source_url">Link / URL (optional)</string>
+    <string name="hint_source_url">https://…</string>
+    <string name="open_link">Open link</string>
+    <string name="label_book_category">Category</string>
     <string name="label_note_type">Note type</string>
     <string name="label_personal_note">Your reflection (optional)</string>
     <string name="hint_personal_note">Why does this matter? How will you use it?</string>
-    <string name="label_page_number">Page (optional)</string>
+    <string name="label_page_number">Page / Timestamp (optional)</string>
     <string name="label_tags">Topics / Tags (comma or space separated)</string>
     <string name="hint_tags">habits, focus, mindset</string>
     <string name="error_empty_quote">Please enter a quote or note first.</string>
-    <string name="error_empty_book">Please enter the book title.</string>
+    <string name="error_empty_book">Please enter the source title (or choose Quick Note).</string>
     <string name="page_short">p.%1$s</string>
 
     <!-- Note Types -->
@@ -66,14 +79,14 @@
 
     <!-- Empty States -->
     <string name="empty_notes_title">No sparks saved yet</string>
-    <string name="empty_notes_body">Select text in ReadEra, tap Share, and choose Qabsi — or tap + to write your first note.</string>
+    <string name="empty_notes_body">Share text or a link from ReadEra, browser, or YouTube — or tap + to write your first note.</string>
     <string name="empty_search_title">No matching notes</string>
     <string name="empty_search_body">Try clearing your filters or searching another keyword.</string>
 
     <!-- Bookshelf -->
     <string name="bookshelf_title">Bookshelf</string>
     <string name="bookshelf_empty_title">No books on your shelf</string>
-    <string name="bookshelf_empty_body">Books appear here automatically as soon as you save your first note.</string>
+    <string name="bookshelf_empty_body">Books and sources appear here automatically as soon as you save a note.</string>
     <string name="bookshelf_notes_count">%1$d notes</string>
     <string name="bookshelf_actions_ratio">%1$d/%2$d applied</string>
     <string name="bookshelf_rename_title">Edit book details</string>
@@ -81,6 +94,11 @@
     <string name="bookshelf_delete_title">Delete book and notes?</string>
     <string name="bookshelf_delete_body">This will delete all %1$d notes from \"%2$s\".</string>
     <string name="bookshelf_deleted">Book deleted</string>
+    <string name="bookshelf_pick_cover">Add cover image</string>
+    <string name="bookshelf_change_cover">Change cover</string>
+    <string name="bookshelf_remove_cover">Remove cover</string>
+    <string name="bookshelf_cover_error">Could not save cover image</string>
+    <string name="bookshelf_toggle_layout">Toggle list/grid view</string>
 
     <!-- Action Hub -->
     <string name="action_hub_title">Action Hub</string>
@@ -120,12 +138,12 @@
     <string name="graph_view_topics">Topics</string>
     <string name="graph_show_notes">Show notes</string>
     <string name="graph_search_hint">Filter graph…</string>
-    <string name="graph_legend_book">Book</string>
+    <string name="graph_legend_book">Source</string>
     <string name="graph_legend_topic">Topic</string>
     <string name="graph_legend_note">Note</string>
     <string name="graph_tap_hint">Pinch to zoom, drag to pan, tap a node to inspect.</string>
     <string name="graph_empty_title">Your graph is waiting</string>
-    <string name="graph_empty_body">Add notes with shared topics (like habits or focus) across books to reveal connections.</string>
+    <string name="graph_empty_body">Add notes with shared topics (like habits or focus) across sources to reveal connections.</string>
     <string name="graph_links_count">%1$d linked</string>
     <string name="graph_reset">Reset view</string>
 
@@ -138,7 +156,7 @@
 
     <!-- Settings & Backup -->
     <string name="settings_title">Settings &amp; Backup</string>
-    <string name="stats_books">Books</string>
+    <string name="stats_books">Sources</string>
     <string name="stats_notes">Notes</string>
     <string name="stats_applied">Applied</string>
     <string name="stats_topics">Topics</string>
@@ -157,6 +175,6 @@
     <string name="readera_guide_title">How to capture from ReadEra</string>
     <string name="readera_step_1">1. Open any book in ReadEra and select a passage.</string>
     <string name="readera_step_2">2. Tap Share in ReadEra\'s popup menu and pick Qabsi.</string>
-    <string name="readera_step_3">3. Pick the book title, category, note type, and save.</string>
+    <string name="readera_step_3">3. Pick the source type, title, link, and save.</string>
     <string name="privacy_note">All your notes stay 100% private on this device. No account, no cloud, no tracking.</string>
 </resources>

@@ -1,10 +1,13 @@
 package com.qabsi.app.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.qabsi.app.QabsiApplication
 import com.qabsi.app.data.BackupManager
+import com.qabsi.app.data.BookMetaEntity
+import com.qabsi.app.data.CoverStorage
 import com.qabsi.app.data.ImportResult
 import com.qabsi.app.data.NoteEntity
 import com.qabsi.app.model.BookSummary
@@ -12,6 +15,7 @@ import com.qabsi.app.model.GraphLogic
 import com.qabsi.app.model.KnowledgeGraphData
 import com.qabsi.app.model.ReviewLogic
 import com.qabsi.app.widget.QabsiWidgetProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class QabsiViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as QabsiApplication).repository
@@ -35,6 +40,14 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
+
+    val bookMetas: StateFlow<Map<String, String>> = repository.bookMetas
+        .map { list: List<BookMetaEntity> -> list.associate { it.bookTitle to it.coverPath } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyMap()
+        )
 
     val bookSummaries: StateFlow<List<BookSummary>> = allNotes
         .map { ReviewLogic.summarizeBooks(it) }
@@ -108,6 +121,8 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
         personalNote: String,
         pageNumber: String,
         rawTags: String,
+        sourceType: String = "book",
+        sourceUrl: String = "",
         isActionDone: Boolean = false,
         completedAt: Long? = null,
         createdAt: Long? = null,
@@ -126,6 +141,8 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
                 personalNote = personalNote,
                 pageNumber = pageNumber,
                 rawTags = rawTags,
+                sourceType = sourceType,
+                sourceUrl = sourceUrl,
                 isActionDone = isActionDone,
                 completedAt = completedAt,
                 createdAt = createdAt,
@@ -174,9 +191,34 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setBookCoverFromUri(bookTitle: String, uri: Uri, onError: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                val oldPath = bookMetas.value[bookTitle]
+                val savedPath = withContext(Dispatchers.IO) {
+                    CoverStorage.saveCoverFromUri(getApplication(), bookTitle, uri)
+                }
+                repository.saveBookCover(bookTitle, savedPath)
+                CoverStorage.deleteCoverFile(oldPath)
+            } catch (_: Exception) {
+                onError()
+            }
+        }
+    }
+
+    fun removeBookCover(bookTitle: String) {
+        viewModelScope.launch {
+            val oldPath = bookMetas.value[bookTitle]
+            repository.removeBookCover(bookTitle)
+            CoverStorage.deleteCoverFile(oldPath)
+        }
+    }
+
     fun deleteBook(bookTitle: String) {
         viewModelScope.launch {
+            val oldPath = bookMetas.value[bookTitle]
             repository.deleteBook(bookTitle)
+            CoverStorage.deleteCoverFile(oldPath)
             if (_selectedBookFilter.value == bookTitle) {
                 _selectedBookFilter.value = null
             }

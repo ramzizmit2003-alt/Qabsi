@@ -1,5 +1,7 @@
 package com.qabsi.app.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
@@ -60,7 +63,9 @@ import com.qabsi.app.data.NoteEntity
 import com.qabsi.app.model.BookCategory
 import com.qabsi.app.model.NoteType
 import com.qabsi.app.model.ReviewLogic
+import com.qabsi.app.model.SourceType
 import com.qabsi.app.model.TagUtils
+import com.qabsi.app.model.UrlUtils
 import com.qabsi.app.share.QuoteCardRenderer
 import com.qabsi.app.share.QuoteCardStyle
 
@@ -96,7 +101,8 @@ fun NotesScreen(
                 note.content.lowercase().contains(q) ||
                 note.bookTitle.lowercase().contains(q) ||
                 note.personalNote.lowercase().contains(q) ||
-                note.tags.lowercase().contains(q)
+                note.tags.lowercase().contains(q) ||
+                note.sourceUrl.lowercase().contains(q)
             matchType && matchBook && matchQuery
         }
     }
@@ -228,7 +234,14 @@ fun NotesScreen(
                         onDelete = { pendingDelete = note },
                         onShareCard = { shareTarget = note },
                         onConvertToAction = { onConvertToAction(note) },
-                        onTagClick = { tag -> onSearchChange("#$tag") }
+                        onTagClick = { tag -> onSearchChange("#$tag") },
+                        onOpenUrl = { url ->
+                            try {
+                                val normalized = UrlUtils.normalizeUrl(url)
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(normalized)))
+                            } catch (_: Exception) {
+                            }
+                        }
                     )
                 }
             }
@@ -329,7 +342,7 @@ fun NotesScreen(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = currentDue.bookTitle,
+                            text = currentDue.bookTitle.ifBlank { stringResource(R.string.quick_notes_label) },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -388,9 +401,11 @@ fun NoteCard(
     onDelete: () -> Unit,
     onShareCard: () -> Unit,
     onConvertToAction: () -> Unit,
-    onTagClick: (String) -> Unit
+    onTagClick: (String) -> Unit,
+    onOpenUrl: (String) -> Unit
 ) {
     val type = NoteType.fromKey(note.noteType)
+    val source = SourceType.fromKey(note.sourceType)
     val category = BookCategory.fromKey(note.bookCategory)
     val tags = remember(note.tags) { TagUtils.displayTags(note.tags) }
 
@@ -406,25 +421,38 @@ fun NoteCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (type == NoteType.ACTION) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.primaryContainer
-                    }
-                ) {
-                    Text(
-                        text = stringResource(type.labelRes),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
                         color = if (type == NoteType.ACTION) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
+                            MaterialTheme.colorScheme.secondaryContainer
                         } else {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
+                            MaterialTheme.colorScheme.primaryContainer
+                        }
+                    ) {
+                        Text(
+                            text = stringResource(type.labelRes),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (type == NoteType.ACTION) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            },
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ) {
+                        Text(
+                            text = stringResource(source.labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
 
                 Text(
@@ -460,8 +488,28 @@ fun NoteCard(
                 }
             }
 
+            if (note.sourceUrl.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                AssistChip(
+                    onClick = { onOpenUrl(note.sourceUrl) },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Outlined.Link,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = stringResource(R.string.open_link),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                )
+            }
+
             if (tags.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -487,10 +535,11 @@ fun NoteCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val baseTitle = note.bookTitle.ifBlank { stringResource(R.string.quick_notes_label) }
                 val bookLine = if (note.pageNumber.isNotBlank()) {
-                    "${note.bookTitle} • ${stringResource(R.string.page_short, note.pageNumber)}"
+                    "$baseTitle • ${stringResource(R.string.page_short, note.pageNumber)}"
                 } else {
-                    note.bookTitle
+                    baseTitle
                 }
                 Text(
                     text = bookLine,

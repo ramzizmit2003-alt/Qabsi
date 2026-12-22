@@ -36,4 +36,17 @@ interface NoteDao {
 
     @Query("UPDATE notes SET isActionDone = 1, completedAt = :completedAt WHERE id = :noteId")
     suspend fun markActionDoneById(noteId: Long, completedAt: Long)
+
+    // Book cover metadata
+    @Query("SELECT * FROM book_meta")
+    fun observeBookMetas(): Flow<List<BookMetaEntity>>
+
+    @Query("SELECT * FROM book_meta WHERE bookTitle = :bookTitle LIMIT 1")
+    suspend fun getBookMeta(bookTitle: String): BookMetaEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBookMeta(meta: BookMetaEntity)
+
+    @Query("DELETE FROM book_meta WHERE bookTitle = :bookTitle")
+    suspend fun deleteBookMeta(bookTitle: String)
 }

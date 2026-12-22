@@ -4,6 +4,7 @@ import com.qabsi.app.model.GraphLogic
 import com.qabsi.app.model.NoteType
 import com.qabsi.app.model.ReviewLogic
 import com.qabsi.app.model.TagUtils
+import com.qabsi.app.model.UrlUtils
 import kotlinx.coroutines.flow.Flow
 
 data class ImportResult(
@@ -14,6 +15,7 @@ data class ImportResult(
 class NoteRepository(private val dao: NoteDao) {
     val allNotes: Flow<List<NoteEntity>> = dao.observeAllNotes()
     val bookTitles: Flow<List<String>> = dao.observeBookTitles()
+    val bookMetas: Flow<List<BookMetaEntity>> = dao.observeBookMetas()
 
     suspend fun getAllSnapshot(): List<NoteEntity> = dao.getAllNotesSnapshot()
 
@@ -26,6 +28,8 @@ class NoteRepository(private val dao: NoteDao) {
         personalNote: String,
         pageNumber: String,
         rawTags: String,
+        sourceType: String = "book",
+        sourceUrl: String = "",
         isActionDone: Boolean = false,
         completedAt: Long? = null,
         createdAt: Long? = null,
@@ -47,7 +51,9 @@ class NoteRepository(private val dao: NoteDao) {
             createdAt = createdAt ?: System.currentTimeMillis(),
             reviewIntervalDays = reviewIntervalDays,
             nextReviewAt = nextReviewAt,
-            reviewCount = reviewCount
+            reviewCount = reviewCount,
+            sourceType = sourceType,
+            sourceUrl = UrlUtils.normalizeUrl(sourceUrl)
         )
         return if (existingId == 0L) {
             dao.insertNote(cleaned)
@@ -87,11 +93,32 @@ class NoteRepository(private val dao: NoteDao) {
     }
 
     suspend fun renameBook(oldTitle: String, newTitle: String, newCategory: String) {
-        dao.updateBookDetails(oldTitle.trim(), newTitle.trim(), newCategory)
+        val oldTrimmed = oldTitle.trim()
+        val newTrimmed = newTitle.trim()
+        dao.updateBookDetails(oldTrimmed, newTrimmed, newCategory)
+        if (oldTrimmed != newTrimmed) {
+            val oldMeta = dao.getBookMeta(oldTrimmed)
+            if (oldMeta != null) {
+                dao.upsertBookMeta(oldMeta.copy(bookTitle = newTrimmed, updatedAt = System.currentTimeMillis()))
+                dao.deleteBookMeta(oldTrimmed)
+            }
+        }
     }
 
     suspend fun deleteBook(bookTitle: String) {
-        dao.deleteBookNotes(bookTitle.trim())
+        val trimmed = bookTitle.trim()
+        dao.deleteBookNotes(trimmed)
+        dao.deleteBookMeta(trimmed)
+    }
+
+    suspend fun saveBookCover(bookTitle: String, coverPath: String) {
+        val trimmed = bookTitle.trim()
+        if (trimmed.isEmpty()) return
+        dao.upsertBookMeta(BookMetaEntity(trimmed, coverPath, System.currentTimeMillis()))
+    }
+
+    suspend fun removeBookCover(bookTitle: String) {
+        dao.deleteBookMeta(bookTitle.trim())
     }
 
     suspend fun deleteNote(note: NoteEntity) {
@@ -107,7 +134,7 @@ class NoteRepository(private val dao: NoteDao) {
         var skipped = 0
         incoming.forEach { raw ->
             val sig = GraphLogic.noteSignature(raw.bookTitle, raw.content)
-            if (raw.content.isBlank() || raw.bookTitle.isBlank() || !existingSignatures.add(sig)) {
+            if (raw.content.isBlank() || !existingSignatures.add(sig)) {
                 skipped++
             } else {
                 dao.insertNote(raw.copy(id = 0L, tags = TagUtils.normalizeRawTags(raw.tags)))

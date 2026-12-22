@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">قبسي</string>
     <string name="widget_label">قبسي</string>
-    <string name="widget_description">يعرض اقتباساً أو فكرة محفوظة من كتبك.</string>
+    <string name="widget_description">يعرض اقتباساً أو فكرة محفوظة من كتبك ومصادرك.</string>
     <string name="widget_empty_title">مكتبتك فارغة حالياً</string>
     <string name="widget_empty_body">شارك اقتباساً من ReadEra أو أضف ملاحظة داخل قبسي.</string>
     <string name="widget_empty_actions">لا توجد خطوات عملية متبقية.</string>
@@ -33,20 +33,33 @@
     <string name="confirm_delete_title">هل تريد حذف هذه الملاحظة؟</string>
     <string name="confirm_delete_body">سيتم حذفها نهائياً من هذا الجهاز.</string>
 
+    <!-- Source Types -->
+    <string name="label_source_type">نوع المصدر</string>
+    <string name="source_book">كتاب</string>
+    <string name="source_article">مقال</string>
+    <string name="source_video">فيديو</string>
+    <string name="source_podcast">بودكاست</string>
+    <string name="source_free_note">ملاحظة حرة</string>
+    <string name="quick_notes_label">ملاحظات حرة</string>
+
     <!-- Note Editor -->
     <string name="label_quote_text">الاقتباس أو الملاحظة</string>
-    <string name="hint_quote_text">اكتب أو الصق فقرة من كتابك…</string>
-    <string name="label_book_title">اسم الكتاب</string>
+    <string name="hint_quote_text">اكتب أو الصق فقرة أو فكرة…</string>
+    <string name="label_book_title">اسم الكتاب / المصدر</string>
+    <string name="label_book_title_optional">اسم المصدر (اختياري)</string>
     <string name="hint_book_title">مثال: العادات الذرية</string>
-    <string name="label_book_category">تصنيف الكتاب</string>
+    <string name="label_source_url">رابط (لينك) (اختياري)</string>
+    <string name="hint_source_url">https://…</string>
+    <string name="open_link">فتح الرابط</string>
+    <string name="label_book_category">التصنيف</string>
     <string name="label_note_type">نوع الملاحظة</string>
     <string name="label_personal_note">تعليقك الشخصي (اختياري)</string>
     <string name="hint_personal_note">لماذا تهمك هذه الفكرة؟ وكيف ستطبّقها؟</string>
-    <string name="label_page_number">الصفحة (اختياري)</string>
+    <string name="label_page_number">الصفحة / الوقت (اختياري)</string>
     <string name="label_tags">الوسوم / المواضيع (مفصولة بفاصلة أو مسافة)</string>
     <string name="hint_tags">العادات، التركيز، الإنتاجية</string>
     <string name="error_empty_quote">يرجى إدخال نص الاقتباس أو الملاحظة أولاً.</string>
-    <string name="error_empty_book">يرجى إدخال اسم الكتاب.</string>
+    <string name="error_empty_book">يرجى إدخال اسم المصدر (أو اختر ملاحظة حرة).</string>
     <string name="page_short">ص %1$s</string>
 
     <!-- Note Types -->
@@ -66,14 +79,14 @@
 
     <!-- Empty States -->
     <string name="empty_notes_title">لا توجد ملاحظات محفوظة بعد</string>
-    <string name="empty_notes_body">حدّد نصاً داخل ReadEra واضغط مشاركة ثم اختر قبسي، أو اضغط + لكتابة أول ملاحظة.</string>
+    <string name="empty_notes_body">شارك نصاً أو رابطاً من ReadEra أو المتصفح أو يوتيوب، أو اضغط + لكتابة أول ملاحظة.</string>
     <string name="empty_search_title">لا توجد نتائج مطابقة</string>
     <string name="empty_search_body">جرّب إزالة التصفية أو البحث بكلمة أخرى.</string>
 
     <!-- Bookshelf -->
     <string name="bookshelf_title">مكتبتي</string>
     <string name="bookshelf_empty_title">لا توجد كتب على رفك بعد</string>
-    <string name="bookshelf_empty_body">ستظهر كتبك تلقائياً بمجرد حفظ أول ملاحظة أو اقتباس.</string>
+    <string name="bookshelf_empty_body">ستظهر كتبك ومصادرك تلقائياً بمجرد حفظ أول ملاحظة.</string>
     <string name="bookshelf_notes_count">%1$d ملاحظات</string>
     <string name="bookshelf_actions_ratio">%1$d/%2$d مُطبّقة</string>
     <string name="bookshelf_rename_title">تعديل بيانات الكتاب</string>
@@ -81,6 +94,11 @@
     <string name="bookshelf_delete_title">حذف الكتاب وكل ملاحظاته؟</string>
     <string name="bookshelf_delete_body">سيتم حذف جميع الملاحظات (%1$d) من كتاب «%2$s».</string>
     <string name="bookshelf_deleted">تم حذف الكتاب</string>
+    <string name="bookshelf_pick_cover">إضافة صورة للكتاب</string>
+    <string name="bookshelf_change_cover">تغيير الصورة</string>
+    <string name="bookshelf_remove_cover">إزالة الصورة</string>
+    <string name="bookshelf_cover_error">تعذّر حفظ صورة الكتاب</string>
+    <string name="bookshelf_toggle_layout">تبديل العرض (قائمة / شبكة)</string>
 
     <!-- Action Hub -->
     <string name="action_hub_title">مركز التطبيق</string>
@@ -120,12 +138,12 @@
     <string name="graph_view_topics">المواضيع</string>
     <string name="graph_show_notes">إظهار الملاحظات</string>
     <string name="graph_search_hint">تصفية الخريطة…</string>
-    <string name="graph_legend_book">كتاب</string>
+    <string name="graph_legend_book">مصدر</string>
     <string name="graph_legend_topic">موضوع</string>
     <string name="graph_legend_note">ملاحظة</string>
     <string name="graph_tap_hint">كبّر بإصبعيك، اسحب للتحريك، واضغط على أي عقدة لعرض تفاصيلها.</string>
     <string name="graph_empty_title">خريطتك بانتظار أفكارك</string>
-    <string name="graph_empty_body">أضف ملاحظات بوسوم مشتركة بين الكتب (مثل: العادات أو التركيز) لتظهر الروابط هنا.</string>
+    <string name="graph_empty_body">أضف ملاحظات بوسوم مشتركة بين مصادرك (مثل: العادات أو التركيز) لتظهر الروابط هنا.</string>
     <string name="graph_links_count">%1$d مرتبطة</string>
     <string name="graph_reset">إعادة ضبط</string>
 
@@ -138,7 +156,7 @@
 
     <!-- Settings & Backup -->
     <string name="settings_title">الإعدادات والنسخ الاحتياطي</string>
-    <string name="stats_books">الكتب</string>
+    <string name="stats_books">المصادر</string>
     <string name="stats_notes">الملاحظات</string>
     <string name="stats_applied">المُطبّقة</string>
     <string name="stats_topics">المواضيع</string>
@@ -157,6 +175,6 @@
     <string name="readera_guide_title">كيف تحفظ الملاحظات من ReadEra</string>
     <string name="readera_step_1">1. افتح أي كتاب في ReadEra وحدّد النص الذي يعجبك.</string>
     <string name="readera_step_2">2. اضغط على «مشاركة» من قائمة ReadEra ثم اختر «قبسي».</string>
-    <string name="readera_step_3">3. اختر اسم الكتاب، التصنيف، نوع الملاحظة، ثم اضغط حفظ.</string>
+    <string name="readera_step_3">3. اختر نوع المصدر، الاسم، الرابط، ثم اضغط حفظ.</string>
     <string name="privacy_note">كل ملاحظاتك محفوظة محلياً على هاتفك فقط. بدون حساب، بدون سحابة، وبدون تتبع.</string>
 </resources>
