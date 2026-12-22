@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Qabsi</string>
+    <string name="widget_label">Qabsi Spark</string>
+    <string name="widget_description">Shows a saved spark or quote from your books.</string>
+    <string name="widget_empty_title">Your reading shelf is empty</string>
+    <string name="widget_empty_body">Share a quote from ReadEra or add a note inside Qabsi.</string>
+    <string name="widget_next">Next</string>
+
+    <!-- Navigation -->
+    <string name="tab_notes">Notes</string>
+    <string name="tab_actions">Actions</string>
+    <string name="tab_graph">Graph</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Common -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="close">Close</string>
+    <string name="search_hint">Search quotes, books, or #tags…</string>
+    <string name="all">All</string>
+    <string name="add_note">Add Note</string>
+    <string name="edit_note">Edit Note</string>
+    <string name="save_to_qabsi">Save to Qabsi</string>
+    <string name="note_saved">Saved to Qabsi</string>
+    <string name="note_deleted">Note deleted</string>
+    <string name="confirm_delete_title">Delete this note?</string>
+    <string name="confirm_delete_body">This will permanently remove it from your device.</string>
+
+    <!-- Note Editor -->
+    <string name="label_quote_text">Quote or note</string>
+    <string name="hint_quote_text">Write or paste a passage from your book…</string>
+    <string name="label_book_title">Book title</string>
+    <string name="hint_book_title">e.g. Atomic Habits</string>
+    <string name="label_book_category">Book category</string>
+    <string name="label_note_type">Note type</string>
+    <string name="label_personal_note">Your reflection (optional)</string>
+    <string name="hint_personal_note">Why does this matter? How will you use it?</string>
+    <string name="label_page_number">Page (optional)</string>
+    <string name="label_tags">Topics / Tags (comma or space separated)</string>
+    <string name="hint_tags">habits, focus, mindset</string>
+    <string name="error_empty_quote">Please enter a quote or note first.</string>
+    <string name="error_empty_book">Please enter the book title.</string>
+    <string name="page_short">p.%1$s</string>
+
+    <!-- Note Types -->
+    <string name="type_idea">Idea</string>
+    <string name="type_quote">Quote</string>
+    <string name="type_action">Action</string>
+
+    <!-- Book Categories -->
+    <string name="cat_self_help">Self-Help</string>
+    <string name="cat_business">Business</string>
+    <string name="cat_psychology">Psychology</string>
+    <string name="cat_fiction">Fiction</string>
+    <string name="cat_history">History</string>
+    <string name="cat_philosophy">Philosophy &amp; Faith</string>
+    <string name="cat_science">Science</string>
+    <string name="cat_other">Other</string>
+
+    <!-- Empty States -->
+    <string name="empty_notes_title">No sparks saved yet</string>
+    <string name="empty_notes_body">Select text in ReadEra, tap Share, and choose Qabsi — or tap + to write your first note.</string>
+    <string name="empty_search_title">No matching notes</string>
+    <string name="empty_search_body">Try clearing your filters or searching another keyword.</string>
+
+    <!-- Action Hub -->
+    <string name="action_hub_title">Action Hub</string>
+    <string name="action_progress">%1$d of %2$d applied</string>
+    <string name="action_pending">To Apply</string>
+    <string name="action_done">Applied</string>
+    <string name="mark_as_action">Make Action</string>
+    <string name="empty_actions_title">No action items yet</string>
+    <string name="empty_actions_body">Save a note as \"Action\" or tap \"Make Action\" on any note to turn reading into real habits.</string>
+
+    <!-- Knowledge Graph -->
+    <string name="graph_title">Knowledge Graph</string>
+    <string name="graph_view_visual">Graph</string>
+    <string name="graph_view_topics">Topics</string>
+    <string name="graph_legend_book">Book</string>
+    <string name="graph_legend_topic">Topic</string>
+    <string name="graph_legend_note">Note</string>
+    <string name="graph_tap_hint">Tap a node to inspect linked ideas. Drag to pan.</string>
+    <string name="graph_empty_title">Your graph is waiting</string>
+    <string name="graph_empty_body">Add notes with shared topics (like habits or focus) across books to reveal connections.</string>
+    <string name="graph_links_count">%1$d linked</string>
+    <string name="graph_reset">Reset view</string>
+
+    <!-- Settings & Backup -->
+    <string name="settings_title">Settings &amp; Backup</string>
+    <string name="stats_books">Books</string>
+    <string name="stats_notes">Notes</string>
+    <string name="stats_applied">Applied</string>
+    <string name="stats_topics">Topics</string>
+    <string name="backup_section">Local Backup (JSON)</string>
+    <string name="export_json">Export JSON backup</string>
+    <string name="import_json">Import JSON backup</string>
+    <string name="backup_export_ok">Exported %1$d notes</string>
+    <string name="backup_import_ok">Imported %1$d new notes (%2$d skipped)</string>
+    <string name="backup_error">Could not process backup file</string>
+    <string name="readera_guide_title">How to capture from ReadEra</string>
+    <string name="readera_step_1">1. Open any book in ReadEra and select a passage.</string>
+    <string name="readera_step_2">2. Tap Share in ReadEra\'s popup menu and pick Qabsi.</string>
+    <string name="readera_step_3">3. Pick the book title, category, note type, and save.</string>
+    <string name="privacy_note">All your notes stay 100% private on this device. No account, no cloud, no tracking.</string>
+</resources>

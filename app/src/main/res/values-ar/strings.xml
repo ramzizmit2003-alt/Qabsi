@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">قبسي</string>
+    <string name="widget_label">قبسي</string>
+    <string name="widget_description">يعرض اقتباساً أو فكرة محفوظة من كتبك.</string>
+    <string name="widget_empty_title">مكتبتك فارغة حالياً</string>
+    <string name="widget_empty_body">شارك اقتباساً من ReadEra أو أضف ملاحظة داخل قبسي.</string>
+    <string name="widget_next">التالي</string>
+
+    <!-- Navigation -->
+    <string name="tab_notes">ملاحظاتي</string>
+    <string name="tab_actions">التطبيق</string>
+    <string name="tab_graph">الروابط</string>
+    <string name="tab_settings">الإعدادات</string>
+
+    <!-- Common -->
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="edit">تعديل</string>
+    <string name="close">إغلاق</string>
+    <string name="search_hint">ابحث في الاقتباسات، الكتب، أو الوسوم…</string>
+    <string name="all">الكل</string>
+    <string name="add_note">إضافة ملاحظة</string>
+    <string name="edit_note">تعديل ملاحظة</string>
+    <string name="save_to_qabsi">حفظ في قبسي</string>
+    <string name="note_saved">تم الحفظ في قبسي</string>
+    <string name="note_deleted">تم حذف الملاحظة</string>
+    <string name="confirm_delete_title">هل تريد حذف هذه الملاحظة؟</string>
+    <string name="confirm_delete_body">سيتم حذفها نهائياً من هذا الجهاز.</string>
+
+    <!-- Note Editor -->
+    <string name="label_quote_text">الاقتباس أو الملاحظة</string>
+    <string name="hint_quote_text">اكتب أو الصق فقرة من كتابك…</string>
+    <string name="label_book_title">اسم الكتاب</string>
+    <string name="hint_book_title">مثال: العادات الذرية</string>
+    <string name="label_book_category">تصنيف الكتاب</string>
+    <string name="label_note_type">نوع الملاحظة</string>
+    <string name="label_personal_note">تعليقك الشخصي (اختياري)</string>
+    <string name="hint_personal_note">لماذا تهمك هذه الفكرة؟ وكيف ستطبّقها؟</string>
+    <string name="label_page_number">الصفحة (اختياري)</string>
+    <string name="label_tags">الوسوم / المواضيع (مفصولة بفاصلة أو مسافة)</string>
+    <string name="hint_tags">العادات، التركيز، الإنتاجية</string>
+    <string name="error_empty_quote">يرجى إدخال نص الاقتباس أو الملاحظة أولاً.</string>
+    <string name="error_empty_book">يرجى إدخال اسم الكتاب.</string>
+    <string name="page_short">ص %1$s</string>
+
+    <!-- Note Types -->
+    <string name="type_idea">فكرة</string>
+    <string name="type_quote">اقتباس</string>
+    <string name="type_action">خطوة عملية</string>
+
+    <!-- Book Categories -->
+    <string name="cat_self_help">تطوير الذات</string>
+    <string name="cat_business">أعمال وريادة</string>
+    <string name="cat_psychology">علم نفس</string>
+    <string name="cat_fiction">روايات وأدب</string>
+    <string name="cat_history">تاريخ</string>
+    <string name="cat_philosophy">فلسفة ودين</string>
+    <string name="cat_science">علوم ومعرفة</string>
+    <string name="cat_other">أخرى</string>
+
+    <!-- Empty States -->
+    <string name="empty_notes_title">لا توجد ملاحظات محفوظة بعد</string>
+    <string name="empty_notes_body">حدّد نصاً داخل ReadEra واضغط مشاركة ثم اختر قبسي، أو اضغط + لكتابة أول ملاحظة.</string>
+    <string name="empty_search_title">لا توجد نتائج مطابقة</string>
+    <string name="empty_search_body">جرّب إزالة التصفية أو البحث بكلمة أخرى.</string>
+
+    <!-- Action Hub -->
+    <string name="action_hub_title">مركز التطبيق</string>
+    <string name="action_progress">تم تطبيق %1$d من %2$d</string>
+    <string name="action_pending">قيد التطبيق</string>
+    <string name="action_done">تم التطبيق</string>
+    <string name="mark_as_action">تحويل لمهمة</string>
+    <string name="empty_actions_title">لا توجد خطوات عملية بعد</string>
+    <string name="empty_actions_body">احفظ الملاحظة كـ \"خطوة عملية\" أو اضغط \"تحويل لمهمة\" لتحويل قراءتك إلى نتائج ملموسة.</string>
+
+    <!-- Knowledge Graph -->
+    <string name="graph_title">خريطة الروابط</string>
+    <string name="graph_view_visual">خريطة</string>
+    <string name="graph_view_topics">المواضيع</string>
+    <string name="graph_legend_book">كتاب</string>
+    <string name="graph_legend_topic">موضوع</string>
+    <string name="graph_legend_note">ملاحظة</string>
+    <string name="graph_tap_hint">اضغط على أي عقدة لعرض الأفكار المرتبطة بها. اسحب للتحريك.</string>
+    <string name="graph_empty_title">خريطتك بانتظار أفكارك</string>
+    <string name="graph_empty_body">أضف ملاحظات بوسوم مشتركة بين الكتب (مثل: العادات أو التركيز) لتظهر الروابط هنا.</string>
+    <string name="graph_links_count">%1$d مرتبطة</string>
+    <string name="graph_reset">إعادة ضبط</string>
+
+    <!-- Settings & Backup -->
+    <string name="settings_title">الإعدادات والنسخ الاحتياطي</string>
+    <string name="stats_books">الكتب</string>
+    <string name="stats_notes">الملاحظات</string>
+    <string name="stats_applied">المُطبّقة</string>
+    <string name="stats_topics">المواضيع</string>
+    <string name="backup_section">النسخة الاحتياطية المحلية (JSON)</string>
+    <string name="export_json">تصدير نسخة احتياطية (JSON)</string>
+    <string name="import_json">استيراد نسخة احتياطية (JSON)</string>
+    <string name="backup_export_ok">تم تصدير %1$d ملاحظة</string>
+    <string name="backup_import_ok">تم استيراد %1$d ملاحظة جديدة (تم تخطي %2$d مكررة)</string>
+    <string name="backup_error">تعذّرت قراءة ملف النسخة الاحتياطية</string>
+    <string name="readera_guide_title">كيف تحفظ الملاحظات من ReadEra</string>
+    <string name="readera_step_1">1. افتح أي كتاب في ReadEra وحدّد النص الذي يعجبك.</string>
+    <string name="readera_step_2">2. اضغط على «مشاركة» من قائمة ReadEra ثم اختر «قبسي».</string>
+    <string name="readera_step_3">3. اختر اسم الكتاب، التصنيف، نوع الملاحظة، ثم اضغط حفظ.</string>
+    <string name="privacy_note">كل ملاحظاتك محفوظة محلياً على هاتفك فقط. بدون حساب، بدون سحابة، وبدون تتبع.</string>
+</resources>

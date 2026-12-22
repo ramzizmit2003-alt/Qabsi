@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left open book page -->
+    <path
+        android:fillColor="#FAF7F2"
+        android:pathData="M29,48 C37,48 46,50 53,55 L53,75 C46,70 37,68 29,68 Z" />
+    <!-- Right open book page -->
+    <path
+        android:fillColor="#F3EADF"
+        android:pathData="M79,48 C71,48 62,50 55,55 L55,75 C62,70 71,68 79,68 Z" />
+    <!-- Subtle book spine -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M52.5,54 L55.5,54 L55.5,76 L52.5,76 Z" />
+    <!-- Amber/Gold spark flame (Qabas) floating above the book -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M54,23 C54,32 63,36 63,43 C63,48 59,51 54,51 C49,51 45,48 45,43 C45,36 54,32 54,23 Z" />
+    <!-- Inner bright core -->
+    <path
+        android:fillColor="#FEF3C7"
+        android:pathData="M54,33 C54,38 58,40 58,44 C58,46.5 56.2,48 54,48 C51.8,48 50,46.5 50,44 C50,40 54,38 54,33 Z" />
+</vector>
