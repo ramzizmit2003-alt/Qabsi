@@ -12,7 +12,11 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -22,17 +26,20 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -44,12 +51,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.qabsi.app.data.CardDisplayPrefs
 import com.qabsi.app.data.NoteEntity
 import com.qabsi.app.model.BookCategory
 import com.qabsi.app.model.ReadEraImportParser
@@ -100,6 +109,8 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
     var currentTab by remember { mutableIntStateOf(0) }
     var showEditorSheet by remember { mutableStateOf(false) }
     var editingNote by remember { mutableStateOf<NoteEntity?>(null) }
+    var cardDisplayPrefs by remember { mutableStateOf(CardDisplayPrefs.load(context)) }
+    var showCustomizeDialog by remember { mutableStateOf(false) }
 
     var pendingTxtRaw by remember { mutableStateOf<String?>(null) }
     var importFallbackBook by remember { mutableStateOf("") }
@@ -201,6 +212,17 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
+                },
+                actions = {
+                    if (currentTab == 0) {
+                        IconButton(onClick = { showCustomizeDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Tune,
+                                contentDescription = stringResource(R.string.customize_card_title),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
                 }
             )
         },
@@ -278,6 +300,7 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
                 onConvertToAction = viewModel::convertToAction,
                 onReviewRemembered = viewModel::markReviewRemembered,
                 onReviewSnooze = viewModel::snoozeReview,
+                cardDisplayPrefs = cardDisplayPrefs,
                 modifier = Modifier.padding(innerPadding)
             )
 
@@ -346,6 +369,78 @@ private fun QabsiAppRoot(viewModel: QabsiViewModel) {
                 modifier = Modifier.padding(innerPadding)
             )
         }
+    }
+
+    if (showCustomizeDialog) {
+        val toggleItems = listOf(
+            Triple(R.string.pref_show_note_type, cardDisplayPrefs.showNoteType) { v: Boolean ->
+                cardDisplayPrefs.copy(showNoteType = v)
+            },
+            Triple(R.string.pref_show_source_type, cardDisplayPrefs.showSourceType) { v: Boolean ->
+                cardDisplayPrefs.copy(showSourceType = v)
+            },
+            Triple(R.string.pref_show_category, cardDisplayPrefs.showCategory) { v: Boolean ->
+                cardDisplayPrefs.copy(showCategory = v)
+            },
+            Triple(R.string.pref_show_reflection, cardDisplayPrefs.showReflection) { v: Boolean ->
+                cardDisplayPrefs.copy(showReflection = v)
+            },
+            Triple(R.string.pref_show_link, cardDisplayPrefs.showLink) { v: Boolean ->
+                cardDisplayPrefs.copy(showLink = v)
+            },
+            Triple(R.string.pref_show_tags, cardDisplayPrefs.showTags) { v: Boolean ->
+                cardDisplayPrefs.copy(showTags = v)
+            },
+            Triple(R.string.pref_show_book_title, cardDisplayPrefs.showBookTitle) { v: Boolean ->
+                cardDisplayPrefs.copy(showBookTitle = v)
+            },
+            Triple(R.string.pref_show_page, cardDisplayPrefs.showPage) { v: Boolean ->
+                cardDisplayPrefs.copy(showPage = v)
+            }
+        )
+        AlertDialog(
+            onDismissRequest = { showCustomizeDialog = false },
+            title = { Text(stringResource(R.string.customize_card_title)) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    toggleItems.forEach { (labelRes, checked, updater) ->
+                        val onToggle: (Boolean) -> Unit = { newValue ->
+                            val updated = updater(newValue)
+                            cardDisplayPrefs = updated
+                            CardDisplayPrefs.save(context, updated)
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onToggle(!checked) }
+                                .padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(labelRes),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 12.dp)
+                            )
+                            Switch(
+                                checked = checked,
+                                onCheckedChange = onToggle
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showCustomizeDialog = false }) {
+                    Text(stringResource(R.string.close))
+                }
+            }
+        )
     }
 
     pendingTxtRaw?.let { raw ->

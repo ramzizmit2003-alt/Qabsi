@@ -177,4 +177,15 @@
     <string name="readera_step_2">2. Tap Share in ReadEra\'s popup menu and pick Qabsi.</string>
     <string name="readera_step_3">3. Pick the source type, title, link, and save.</string>
     <string name="privacy_note">All your notes stay 100% private on this device. No account, no cloud, no tracking.</string>
+
+    <!-- Customize Note Card Display -->
+    <string name="customize_card_title">Customize note card</string>
+    <string name="pref_show_note_type">Note type badge</string>
+    <string name="pref_show_source_type">Source type badge</string>
+    <string name="pref_show_category">Category label</string>
+    <string name="pref_show_reflection">Personal reflection</string>
+    <string name="pref_show_link">Open link button</string>
+    <string name="pref_show_tags">Topics / Tags</string>
+    <string name="pref_show_book_title">Book / Source title</string>
+    <string name="pref_show_page">Page / Timestamp</string>
 </resources>

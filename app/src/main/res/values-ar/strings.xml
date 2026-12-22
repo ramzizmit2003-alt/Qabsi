@@ -177,4 +177,15 @@
     <string name="readera_step_2">2. اضغط على «مشاركة» من قائمة ReadEra ثم اختر «قبسي».</string>
     <string name="readera_step_3">3. اختر نوع المصدر، الاسم، الرابط، ثم اضغط حفظ.</string>
     <string name="privacy_note">كل ملاحظاتك محفوظة محلياً على هاتفك فقط. بدون حساب، بدون سحابة، وبدون تتبع.</string>
+
+    <!-- Customize Note Card Display -->
+    <string name="customize_card_title">تخصيص عرض الملاحظة</string>
+    <string name="pref_show_note_type">شارة نوع الملاحظة</string>
+    <string name="pref_show_source_type">شارة نوع المصدر</string>
+    <string name="pref_show_category">التصنيف</string>
+    <string name="pref_show_reflection">التعليق الشخصي</string>
+    <string name="pref_show_link">زر فتح الرابط</string>
+    <string name="pref_show_tags">الوسوم / المواضيع</string>
+    <string name="pref_show_book_title">اسم الكتاب / المصدر</string>
+    <string name="pref_show_page">رقم الصفحة / الدقيقة</string>
 </resources>

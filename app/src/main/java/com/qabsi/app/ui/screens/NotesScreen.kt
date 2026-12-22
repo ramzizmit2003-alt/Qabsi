@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.qabsi.app.R
+import com.qabsi.app.data.CardDisplayPrefs
 import com.qabsi.app.data.NoteEntity
 import com.qabsi.app.model.BookCategory
 import com.qabsi.app.model.NoteType
@@ -85,6 +86,7 @@ fun NotesScreen(
     onConvertToAction: (NoteEntity) -> Unit,
     onReviewRemembered: (NoteEntity) -> Unit,
     onReviewSnooze: (NoteEntity) -> Unit,
+    cardDisplayPrefs: CardDisplayPrefs = CardDisplayPrefs(),
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -230,6 +232,7 @@ fun NotesScreen(
                 items(filtered, key = { it.id }) { note ->
                     NoteCard(
                         note = note,
+                        displayPrefs = cardDisplayPrefs,
                         onEdit = { onEditNote(note) },
                         onDelete = { pendingDelete = note },
                         onShareCard = { shareTarget = note },
@@ -402,7 +405,8 @@ fun NoteCard(
     onShareCard: () -> Unit,
     onConvertToAction: () -> Unit,
     onTagClick: (String) -> Unit,
-    onOpenUrl: (String) -> Unit
+    onOpenUrl: (String) -> Unit,
+    displayPrefs: CardDisplayPrefs = CardDisplayPrefs()
 ) {
     val type = NoteType.fromKey(note.noteType)
     val source = SourceType.fromKey(note.sourceType)
@@ -416,53 +420,62 @@ fun NoteCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (type == NoteType.ACTION) {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.primaryContainer
+            val showTopRow = displayPrefs.showNoteType || displayPrefs.showSourceType || displayPrefs.showCategory
+            if (showTopRow) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (displayPrefs.showNoteType) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (type == NoteType.ACTION) {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                }
+                            ) {
+                                Text(
+                                    text = stringResource(type.labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (type == NoteType.ACTION) {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    },
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
                         }
-                    ) {
-                        Text(
-                            text = stringResource(type.labelRes),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (type == NoteType.ACTION) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            },
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+                        if (displayPrefs.showSourceType) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant
+                            ) {
+                                Text(
+                                    text = stringResource(source.labelRes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
                     }
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
-                    ) {
+
+                    if (displayPrefs.showCategory) {
                         Text(
-                            text = stringResource(source.labelRes),
+                            text = stringResource(category.labelRes),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
-                Text(
-                    text = stringResource(category.labelRes),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Spacer(modifier = Modifier.height(10.dp))
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = "“${note.content}”",
@@ -470,7 +483,7 @@ fun NoteCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            if (note.personalNote.isNotBlank()) {
+            if (displayPrefs.showReflection && note.personalNote.isNotBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     shape = RoundedCornerShape(10.dp),
@@ -488,7 +501,7 @@ fun NoteCard(
                 }
             }
 
-            if (note.sourceUrl.isNotBlank()) {
+            if (displayPrefs.showLink && note.sourceUrl.isNotBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 AssistChip(
                     onClick = { onOpenUrl(note.sourceUrl) },
@@ -508,7 +521,7 @@ fun NoteCard(
                 )
             }
 
-            if (tags.isNotEmpty()) {
+            if (displayPrefs.showTags && tags.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -536,11 +549,16 @@ fun NoteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val baseTitle = note.bookTitle.ifBlank { stringResource(R.string.quick_notes_label) }
-                val bookLine = if (note.pageNumber.isNotBlank()) {
-                    "$baseTitle • ${stringResource(R.string.page_short, note.pageNumber)}"
+                val pageText = if (note.pageNumber.isNotBlank()) {
+                    stringResource(R.string.page_short, note.pageNumber)
                 } else {
-                    baseTitle
+                    null
                 }
+                val bottomParts = listOfNotNull(
+                    baseTitle.takeIf { displayPrefs.showBookTitle },
+                    pageText.takeIf { displayPrefs.showPage }
+                )
+                val bookLine = bottomParts.joinToString(" • ")
                 Text(
                     text = bookLine,
                     style = MaterialTheme.typography.labelMedium,
