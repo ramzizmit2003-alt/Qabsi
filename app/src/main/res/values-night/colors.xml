@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="amber_primary">#F59E0B</color>
+    <color name="amber_glow">#FBBF24</color>
+    <color name="amber_soft">#452A08</color>
+    <color name="obsidian_bg">#141210</color>
+    <color name="paper_light">#FAF7F2</color>
+    <color name="widget_surface">#1E1B18</color>
+    <color name="widget_border">#443B31</color>
+    <color name="widget_text_primary">#F5F2EC</color>
+    <color name="widget_text_secondary">#B8B0A4</color>
+</resources>

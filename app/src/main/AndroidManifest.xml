@@ -43,6 +43,7 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.qabsi.app.ACTION_NEXT_SPARK" />
+                <action android:name="com.qabsi.app.ACTION_PREV_SPARK" />
                 <action android:name="com.qabsi.app.ACTION_MARK_DONE" />
             </intent-filter>
             <meta-data

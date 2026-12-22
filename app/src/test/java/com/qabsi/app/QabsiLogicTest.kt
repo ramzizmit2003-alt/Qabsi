@@ -7,7 +7,9 @@ import com.qabsi.app.model.GraphNodeKind
 import com.qabsi.app.model.NoteType
 import com.qabsi.app.model.ReadEraImportParser
 import com.qabsi.app.model.ReviewLogic
+import com.qabsi.app.model.SourceType
 import com.qabsi.app.model.TagUtils
+import com.qabsi.app.model.UrlUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,6 +27,22 @@ class QabsiLogicTest {
         val normalized = TagUtils.normalizeRawTags("mindset، #focus, clarity")
         assertEquals("mindset,focus,clarity", normalized)
         assertEquals("mindset, focus, clarity", TagUtils.toInputString(normalized))
+    }
+
+    @Test
+    fun urlUtils_extractsAndNormalizesUrls() {
+        val extracted = UrlUtils.extractFirstUrl("Check this great article: https://example.com/post?id=1.")
+        assertEquals("https://example.com/post?id=1", extracted)
+        assertEquals("https://example.com", UrlUtils.normalizeUrl("example.com"))
+        assertEquals("https://example.com", UrlUtils.normalizeUrl("https://example.com"))
+        assertEquals("", UrlUtils.normalizeUrl("   "))
+    }
+
+    @Test
+    fun sourceType_defaultsToBook() {
+        assertEquals(SourceType.VIDEO, SourceType.fromKey("video"))
+        assertEquals(SourceType.FREE_NOTE, SourceType.fromKey("free_note"))
+        assertEquals(SourceType.BOOK, SourceType.fromKey("unknown"))
     }
 
     @Test

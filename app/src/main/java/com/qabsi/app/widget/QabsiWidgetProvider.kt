@@ -6,12 +6,16 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
 import com.qabsi.app.MainActivity
 import com.qabsi.app.R
+import com.qabsi.app.ShareCaptureActivity
 import com.qabsi.app.data.QabsiDatabase
 import com.qabsi.app.model.NoteType
+import com.qabsi.app.model.SourceType
+import com.qabsi.app.model.UrlUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,7 +31,7 @@ class QabsiWidgetProvider : AppWidgetProvider() {
         val pendingResult = goAsync()
         scope.launch {
             try {
-                renderWidgets(context, appWidgetManager, appWidgetIds, advanceIndex = false)
+                renderWidgets(context, appWidgetManager, appWidgetIds, delta = 0)
             } finally {
                 pendingResult.finish()
             }
@@ -37,7 +41,8 @@ class QabsiWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            ACTION_NEXT_SPARK -> {
+            ACTION_NEXT_SPARK, ACTION_PREV_SPARK -> {
+                val delta = if (intent.action == ACTION_NEXT_SPARK) 1 else -1
                 val pendingResult = goAsync()
                 scope.launch {
                     try {
@@ -46,7 +51,7 @@ class QabsiWidgetProvider : AppWidgetProvider() {
                             ComponentName(context, QabsiWidgetProvider::class.java)
                         )
                         if (ids.isNotEmpty()) {
-                            renderWidgets(context, manager, ids, advanceIndex = true)
+                            renderWidgets(context, manager, ids, delta = delta)
                         }
                     } finally {
                         pendingResult.finish()
@@ -68,7 +73,7 @@ class QabsiWidgetProvider : AppWidgetProvider() {
                                 ComponentName(context, QabsiWidgetProvider::class.java)
                             )
                             if (ids.isNotEmpty()) {
-                                renderWidgets(context, manager, ids, advanceIndex = false)
+                                renderWidgets(context, manager, ids, delta = 0)
                             }
                         } finally {
                             pendingResult.finish()
@@ -81,6 +86,7 @@ class QabsiWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_NEXT_SPARK = "com.qabsi.app.ACTION_NEXT_SPARK"
+        const val ACTION_PREV_SPARK = "com.qabsi.app.ACTION_PREV_SPARK"
         const val ACTION_MARK_DONE = "com.qabsi.app.ACTION_MARK_DONE"
         const val EXTRA_NOTE_ID = "extra_note_id"
 
@@ -122,7 +128,7 @@ class QabsiWidgetProvider : AppWidgetProvider() {
             )
             if (ids.isEmpty()) return
             scope.launch {
-                renderWidgets(context, manager, ids, advanceIndex = false)
+                renderWidgets(context, manager, ids, delta = 0)
             }
         }
 
@@ -130,7 +136,7 @@ class QabsiWidgetProvider : AppWidgetProvider() {
             context: Context,
             appWidgetManager: AppWidgetManager,
             appWidgetIds: IntArray,
-            advanceIndex: Boolean
+            delta: Int
         ) {
             val db = QabsiDatabase.getInstance(context)
             val allNotes = db.noteDao().getAllNotesSnapshot()
@@ -152,12 +158,13 @@ class QabsiWidgetProvider : AppWidgetProvider() {
             }
 
             val selectedNote = if (filtered.isNotEmpty()) {
-                if (advanceIndex) {
-                    currentIndex = (currentIndex + 1) % filtered.size
-                    prefs.edit().putInt(KEY_INDEX, currentIndex).apply()
+                val size = filtered.size
+                currentIndex = if (delta != 0) {
+                    ((currentIndex + delta) % size + size) % size
                 } else {
-                    currentIndex = currentIndex.coerceIn(0, filtered.size - 1)
+                    currentIndex.coerceIn(0, size - 1)
                 }
+                prefs.edit().putInt(KEY_INDEX, currentIndex).apply()
                 filtered[currentIndex]
             } else {
                 null
@@ -173,32 +180,53 @@ class QabsiWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val nextIntent = Intent(context, QabsiWidgetProvider::class.java).apply {
-                action = ACTION_NEXT_SPARK
+            val quickAddIntent = Intent(context, ShareCaptureActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
+            val quickAddPending = PendingIntent.getActivity(
+                context,
+                3,
+                quickAddIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
             val nextPending = PendingIntent.getBroadcast(
                 context,
                 1,
-                nextIntent,
+                Intent(context, QabsiWidgetProvider::class.java).apply { action = ACTION_NEXT_SPARK },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val prevPending = PendingIntent.getBroadcast(
+                context,
+                4,
+                Intent(context, QabsiWidgetProvider::class.java).apply { action = ACTION_PREV_SPARK },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
             for (appWidgetId in appWidgetIds) {
                 val views = RemoteViews(context.packageName, R.layout.qabsi_widget)
                 if (selectedNote != null) {
+                    val sourceLabel = context.getString(SourceType.fromKey(selectedNote.sourceType).labelRes)
                     val typeLabel = context.getString(NoteType.fromKey(selectedNote.noteType).labelRes)
                     views.setTextViewText(
                         R.id.widget_badge,
-                        "${context.getString(R.string.app_name)} • $typeLabel"
+                        "${context.getString(R.string.app_name)} • $sourceLabel • $typeLabel"
                     )
                     views.setTextViewText(R.id.widget_quote, "“${selectedNote.content}”")
+
+                    val baseTitle = selectedNote.bookTitle.ifBlank {
+                        context.getString(R.string.quick_notes_label)
+                    }
                     val bookLine = if (selectedNote.pageNumber.isNotBlank()) {
-                        "${selectedNote.bookTitle} • ${context.getString(R.string.page_short, selectedNote.pageNumber)}"
+                        "$baseTitle • ${context.getString(R.string.page_short, selectedNote.pageNumber)}"
                     } else {
-                        selectedNote.bookTitle
+                        baseTitle
                     }
                     views.setTextViewText(R.id.widget_book, bookLine)
+                    views.setTextViewText(R.id.widget_counter, "${currentIndex + 1}/${filtered.size}")
 
+                    // Done button for pending Action items
                     if (selectedNote.noteType == NoteType.ACTION.key && !selectedNote.isActionDone) {
                         val doneIntent = Intent(context, QabsiWidgetProvider::class.java).apply {
                             action = ACTION_MARK_DONE
@@ -215,6 +243,24 @@ class QabsiWidgetProvider : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.widget_done_btn, View.GONE)
                     }
+
+                    // Open Link button if sourceUrl exists
+                    if (selectedNote.sourceUrl.isNotBlank()) {
+                        val normalized = UrlUtils.normalizeUrl(selectedNote.sourceUrl)
+                        val linkIntent = Intent(Intent.ACTION_VIEW, Uri.parse(normalized)).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        val linkPending = PendingIntent.getActivity(
+                            context,
+                            5,
+                            linkIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        views.setViewVisibility(R.id.widget_link_btn, View.VISIBLE)
+                        views.setOnClickPendingIntent(R.id.widget_link_btn, linkPending)
+                    } else {
+                        views.setViewVisibility(R.id.widget_link_btn, View.GONE)
+                    }
                 } else {
                     views.setTextViewText(R.id.widget_badge, context.getString(R.string.app_name))
                     views.setTextViewText(
@@ -224,9 +270,14 @@ class QabsiWidgetProvider : AppWidgetProvider() {
                         )
                     )
                     views.setTextViewText(R.id.widget_book, context.getString(R.string.widget_empty_title))
+                    views.setTextViewText(R.id.widget_counter, "")
                     views.setViewVisibility(R.id.widget_done_btn, View.GONE)
+                    views.setViewVisibility(R.id.widget_link_btn, View.GONE)
                 }
+
                 views.setOnClickPendingIntent(R.id.widget_root, openAppPending)
+                views.setOnClickPendingIntent(R.id.widget_add_btn, quickAddPending)
+                views.setOnClickPendingIntent(R.id.widget_prev_btn, prevPending)
                 views.setOnClickPendingIntent(R.id.widget_next_btn, nextPending)
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             }
