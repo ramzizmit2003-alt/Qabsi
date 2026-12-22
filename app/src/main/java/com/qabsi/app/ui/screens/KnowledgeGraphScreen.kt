@@ -3,8 +3,9 @@ package com.qabsi.app.ui.screens
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -56,6 +65,10 @@ import kotlin.math.hypot
 fun KnowledgeGraphScreen(
     notes: List<NoteEntity>,
     graphData: KnowledgeGraphData,
+    showNoteNodes: Boolean,
+    graphQuery: String,
+    onToggleShowNotes: (Boolean) -> Unit,
+    onGraphQueryChange: (String) -> Unit,
     onEditNote: (NoteEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -63,6 +76,7 @@ fun KnowledgeGraphScreen(
     var selectedNode by remember(graphData) { mutableStateOf<GraphNode?>(null) }
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
+    var zoom by remember { mutableFloatStateOf(1f) }
 
     if (notes.isEmpty()) {
         EmptyStateBox(
@@ -80,30 +94,54 @@ fun KnowledgeGraphScreen(
     val labelColor = MaterialTheme.colorScheme.onSurface
 
     Column(modifier = modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = graphQuery,
+            onValueChange = onGraphQueryChange,
+            placeholder = { Text(stringResource(R.string.graph_search_hint)) },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            trailingIcon = {
+                if (graphQuery.isNotEmpty()) {
+                    IconButton(onClick = { onGraphQueryChange("") }) {
+                        Icon(Icons.Outlined.Close, contentDescription = null)
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        )
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = !showTopicsList,
-                    onClick = { showTopicsList = false },
-                    label = { Text(stringResource(R.string.graph_view_visual)) }
-                )
-                FilterChip(
-                    selected = showTopicsList,
-                    onClick = { showTopicsList = true },
-                    label = { Text(stringResource(R.string.graph_view_topics)) }
-                )
-            }
+            FilterChip(
+                selected = !showTopicsList,
+                onClick = { showTopicsList = false },
+                label = { Text(stringResource(R.string.graph_view_visual)) }
+            )
+            FilterChip(
+                selected = showTopicsList,
+                onClick = { showTopicsList = true },
+                label = { Text(stringResource(R.string.graph_view_topics)) }
+            )
             if (!showTopicsList) {
+                FilterChip(
+                    selected = showNoteNodes,
+                    onClick = { onToggleShowNotes(!showNoteNodes) },
+                    label = { Text(stringResource(R.string.graph_show_notes)) }
+                )
                 TextButton(
                     onClick = {
                         panX = 0f
                         panY = 0f
+                        zoom = 1f
                         selectedNode = null
                     }
                 ) {
@@ -118,7 +156,6 @@ fun KnowledgeGraphScreen(
                 onEditNote = onEditNote
             )
         } else {
-            // Legend
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,14 +165,16 @@ fun KnowledgeGraphScreen(
             ) {
                 LegendDot(color = bookColor, label = stringResource(R.string.graph_legend_book))
                 LegendDot(color = topicColor, label = stringResource(R.string.graph_legend_topic))
-                LegendDot(color = noteColor, label = stringResource(R.string.graph_legend_note))
+                if (showNoteNodes) {
+                    LegendDot(color = noteColor, label = stringResource(R.string.graph_legend_note))
+                }
             }
 
             Text(
                 text = stringResource(R.string.graph_tap_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
             )
 
             Box(
@@ -143,6 +182,7 @@ fun KnowledgeGraphScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .clipToBounds()
                     .background(
                         color = MaterialTheme.colorScheme.surface,
                         shape = RoundedCornerShape(20.dp)
@@ -155,7 +195,7 @@ fun KnowledgeGraphScreen(
                 val textPaint = remember(labelColor) {
                     Paint().apply {
                         isAntiAlias = true
-                        textSize = 28f
+                        textSize = 26f
                         color = labelColor.toArgb()
                         textAlign = Paint.Align.CENTER
                     }
@@ -165,21 +205,21 @@ fun KnowledgeGraphScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .pointerInput(Unit) {
-                            detectDragGestures { change, dragAmount ->
-                                change.consume()
-                                panX += dragAmount.x
-                                panY += dragAmount.y
+                            detectTransformGestures { _, pan, gestureZoom, _ ->
+                                zoom = (zoom * gestureZoom).coerceIn(0.45f, 3.0f)
+                                panX += pan.x
+                                panY += pan.y
                             }
                         }
-                        .pointerInput(graphData.nodes, panX, panY) {
+                        .pointerInput(graphData.nodes, panX, panY, zoom) {
                             detectTapGestures { tap ->
                                 val cx = size.width / 2f + panX
                                 val cy = size.height / 2f + panY
                                 val hit = graphData.nodes.minByOrNull { n ->
-                                    hypot(tap.x - (cx + n.x), tap.y - (cy + n.y))
+                                    hypot(tap.x - (cx + n.x * zoom), tap.y - (cy + n.y * zoom))
                                 }
                                 selectedNode = if (hit != null &&
-                                    hypot(tap.x - (cx + hit.x), tap.y - (cy + hit.y)) < 68f
+                                    hypot(tap.x - (cx + hit.x * zoom), tap.y - (cy + hit.y * zoom)) < 68f
                                 ) {
                                     hit
                                 } else {
@@ -192,7 +232,6 @@ fun KnowledgeGraphScreen(
                     val cy = size.height / 2f + panY
                     val activeId = selectedNode?.id
 
-                    // Edges
                     graphData.edges.forEach { edge ->
                         val from = nodeById[edge.fromId] ?: return@forEach
                         val to = nodeById[edge.toId] ?: return@forEach
@@ -200,20 +239,20 @@ fun KnowledgeGraphScreen(
                             (edge.fromId == activeId || edge.toId == activeId)
                         drawLine(
                             color = if (isHighlighted) bookColor else edgeColor.copy(alpha = 0.55f),
-                            start = Offset(cx + from.x, cy + from.y),
-                            end = Offset(cx + to.x, cy + to.y),
-                            strokeWidth = if (isHighlighted) 5f else 2.5f
+                            start = Offset(cx + from.x * zoom, cy + from.y * zoom),
+                            end = Offset(cx + to.x * zoom, cy + to.y * zoom),
+                            strokeWidth = if (isHighlighted) 5f else 2.4f
                         )
                     }
 
-                    // Nodes
                     graphData.nodes.forEach { node ->
-                        val pos = Offset(cx + node.x, cy + node.y)
-                        val radius = when (node.kind) {
-                            GraphNodeKind.BOOK -> 28f
-                            GraphNodeKind.TOPIC -> 22f
-                            GraphNodeKind.NOTE -> 13f
+                        val pos = Offset(cx + node.x * zoom, cy + node.y * zoom)
+                        val baseRadius = when (node.kind) {
+                            GraphNodeKind.BOOK -> 26f
+                            GraphNodeKind.TOPIC -> 20f
+                            GraphNodeKind.NOTE -> 12f
                         }
+                        val radius = (baseRadius * zoom).coerceIn(8f, 44f)
                         val fill = when (node.kind) {
                             GraphNodeKind.BOOK -> bookColor
                             GraphNodeKind.TOPIC -> topicColor
@@ -222,13 +261,13 @@ fun KnowledgeGraphScreen(
                         val isSelected = node.id == activeId
                         drawCircle(
                             color = fill,
-                            radius = if (isSelected) radius + 8f else radius,
+                            radius = if (isSelected) radius + 7f else radius,
                             center = pos
                         )
                         if (isSelected) {
                             drawCircle(
                                 color = fill.copy(alpha = 0.3f),
-                                radius = radius + 18f,
+                                radius = radius + 16f,
                                 center = pos,
                                 style = Stroke(width = 4f)
                             )
@@ -238,7 +277,7 @@ fun KnowledgeGraphScreen(
                             drawContext.canvas.nativeCanvas.drawText(
                                 short,
                                 pos.x,
-                                pos.y + radius + 30f,
+                                pos.y + radius + 28f,
                                 textPaint
                             )
                         }

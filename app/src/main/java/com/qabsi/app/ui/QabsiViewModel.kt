@@ -7,13 +7,16 @@ import com.qabsi.app.QabsiApplication
 import com.qabsi.app.data.BackupManager
 import com.qabsi.app.data.ImportResult
 import com.qabsi.app.data.NoteEntity
+import com.qabsi.app.model.BookSummary
 import com.qabsi.app.model.GraphLogic
 import com.qabsi.app.model.KnowledgeGraphData
+import com.qabsi.app.model.ReviewLogic
 import com.qabsi.app.widget.QabsiWidgetProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -33,13 +36,39 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = emptyList()
     )
 
-    val graphData: StateFlow<KnowledgeGraphData> = allNotes
-        .map { GraphLogic.buildGraph(it) }
+    val bookSummaries: StateFlow<List<BookSummary>> = allNotes
+        .map { ReviewLogic.summarizeBooks(it) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = KnowledgeGraphData(emptyList(), emptyList(), emptyMap())
+            initialValue = emptyList()
         )
+
+    val dueReviewNotes: StateFlow<List<NoteEntity>> = allNotes
+        .map { ReviewLogic.getDueNotes(it) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    private val _graphShowNotes = MutableStateFlow(true)
+    val graphShowNotes: StateFlow<Boolean> = _graphShowNotes.asStateFlow()
+
+    private val _graphQuery = MutableStateFlow("")
+    val graphQuery: StateFlow<String> = _graphQuery.asStateFlow()
+
+    val graphData: StateFlow<KnowledgeGraphData> = combine(
+        allNotes,
+        _graphShowNotes,
+        _graphQuery
+    ) { notes, showNotes, query ->
+        GraphLogic.buildGraph(notes, showNotes = showNotes, query = query)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = KnowledgeGraphData(emptyList(), emptyList(), emptyMap())
+    )
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -62,6 +91,14 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
         _selectedBookFilter.value = bookTitle
     }
 
+    fun setGraphShowNotes(show: Boolean) {
+        _graphShowNotes.value = show
+    }
+
+    fun setGraphQuery(value: String) {
+        _graphQuery.value = value
+    }
+
     fun saveNote(
         existingId: Long = 0L,
         content: String,
@@ -74,6 +111,9 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
         isActionDone: Boolean = false,
         completedAt: Long? = null,
         createdAt: Long? = null,
+        reviewIntervalDays: Int = 1,
+        nextReviewAt: Long = System.currentTimeMillis(),
+        reviewCount: Int = 0,
         onSaved: () -> Unit = {}
     ) {
         viewModelScope.launch {
@@ -88,7 +128,10 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
                 rawTags = rawTags,
                 isActionDone = isActionDone,
                 completedAt = completedAt,
-                createdAt = createdAt
+                createdAt = createdAt,
+                reviewIntervalDays = reviewIntervalDays,
+                nextReviewAt = nextReviewAt,
+                reviewCount = reviewCount
             )
             QabsiWidgetProvider.triggerUpdate(getApplication())
             onSaved()
@@ -109,6 +152,38 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun markReviewRemembered(note: NoteEntity) {
+        viewModelScope.launch {
+            repository.markReviewRemembered(note)
+        }
+    }
+
+    fun snoozeReview(note: NoteEntity) {
+        viewModelScope.launch {
+            repository.snoozeReview(note)
+        }
+    }
+
+    fun renameBook(oldTitle: String, newTitle: String, newCategory: String) {
+        viewModelScope.launch {
+            repository.renameBook(oldTitle, newTitle, newCategory)
+            if (_selectedBookFilter.value == oldTitle) {
+                _selectedBookFilter.value = newTitle.trim()
+            }
+            QabsiWidgetProvider.triggerUpdate(getApplication())
+        }
+    }
+
+    fun deleteBook(bookTitle: String) {
+        viewModelScope.launch {
+            repository.deleteBook(bookTitle)
+            if (_selectedBookFilter.value == bookTitle) {
+                _selectedBookFilter.value = null
+            }
+            QabsiWidgetProvider.triggerUpdate(getApplication())
+        }
+    }
+
     fun deleteNote(note: NoteEntity) {
         viewModelScope.launch {
             repository.deleteNote(note)
@@ -124,6 +199,12 @@ class QabsiViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun importJsonBackup(jsonText: String): ImportResult {
         val parsed = BackupManager.parseFromJson(jsonText)
         val result = repository.importNotes(parsed)
+        QabsiWidgetProvider.triggerUpdate(getApplication())
+        return result
+    }
+
+    suspend fun importParsedNotes(notes: List<NoteEntity>): ImportResult {
+        val result = repository.importNotes(notes)
         QabsiWidgetProvider.triggerUpdate(getApplication())
         return result
     }

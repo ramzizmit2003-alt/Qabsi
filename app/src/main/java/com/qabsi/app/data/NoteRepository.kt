@@ -2,6 +2,7 @@ package com.qabsi.app.data
 
 import com.qabsi.app.model.GraphLogic
 import com.qabsi.app.model.NoteType
+import com.qabsi.app.model.ReviewLogic
 import com.qabsi.app.model.TagUtils
 import kotlinx.coroutines.flow.Flow
 
@@ -27,7 +28,10 @@ class NoteRepository(private val dao: NoteDao) {
         rawTags: String,
         isActionDone: Boolean = false,
         completedAt: Long? = null,
-        createdAt: Long? = null
+        createdAt: Long? = null,
+        reviewIntervalDays: Int = 1,
+        nextReviewAt: Long = System.currentTimeMillis(),
+        reviewCount: Int = 0
     ): Long {
         val cleaned = NoteEntity(
             id = existingId,
@@ -40,7 +44,10 @@ class NoteRepository(private val dao: NoteDao) {
             tags = TagUtils.normalizeRawTags(rawTags),
             isActionDone = if (noteType == NoteType.ACTION.key) isActionDone else false,
             completedAt = if (noteType == NoteType.ACTION.key && isActionDone) completedAt ?: System.currentTimeMillis() else null,
-            createdAt = createdAt ?: System.currentTimeMillis()
+            createdAt = createdAt ?: System.currentTimeMillis(),
+            reviewIntervalDays = reviewIntervalDays,
+            nextReviewAt = nextReviewAt,
+            reviewCount = reviewCount
         )
         return if (existingId == 0L) {
             dao.insertNote(cleaned)
@@ -69,6 +76,22 @@ class NoteRepository(private val dao: NoteDao) {
                 completedAt = null
             )
         )
+    }
+
+    suspend fun markReviewRemembered(note: NoteEntity) {
+        dao.updateNote(ReviewLogic.markRemembered(note))
+    }
+
+    suspend fun snoozeReview(note: NoteEntity) {
+        dao.updateNote(ReviewLogic.snoozeOneDay(note))
+    }
+
+    suspend fun renameBook(oldTitle: String, newTitle: String, newCategory: String) {
+        dao.updateBookDetails(oldTitle.trim(), newTitle.trim(), newCategory)
+    }
+
+    suspend fun deleteBook(bookTitle: String) {
+        dao.deleteBookNotes(bookTitle.trim())
     }
 
     suspend fun deleteNote(note: NoteEntity) {

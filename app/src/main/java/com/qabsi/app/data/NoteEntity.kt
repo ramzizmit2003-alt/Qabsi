@@ -16,5 +16,8 @@ data class NoteEntity(
     val tags: String = "",
     val isActionDone: Boolean = false,
     val completedAt: Long? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val reviewIntervalDays: Int = 1,
+    val nextReviewAt: Long = System.currentTimeMillis(),
+    val reviewCount: Int = 0
 )

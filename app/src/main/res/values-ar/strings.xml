@@ -5,10 +5,13 @@
     <string name="widget_description">يعرض اقتباساً أو فكرة محفوظة من كتبك.</string>
     <string name="widget_empty_title">مكتبتك فارغة حالياً</string>
     <string name="widget_empty_body">شارك اقتباساً من ReadEra أو أضف ملاحظة داخل قبسي.</string>
+    <string name="widget_empty_actions">لا توجد خطوات عملية متبقية.</string>
     <string name="widget_next">التالي</string>
+    <string name="widget_done">إنجاز ✓</string>
 
     <!-- Navigation -->
     <string name="tab_notes">ملاحظاتي</string>
+    <string name="tab_books">مكتبتي</string>
     <string name="tab_actions">التطبيق</string>
     <string name="tab_graph">الروابط</string>
     <string name="tab_settings">الإعدادات</string>
@@ -19,6 +22,7 @@
     <string name="delete">حذف</string>
     <string name="edit">تعديل</string>
     <string name="close">إغلاق</string>
+    <string name="share">مشاركة</string>
     <string name="search_hint">ابحث في الاقتباسات، الكتب، أو الوسوم…</string>
     <string name="all">الكل</string>
     <string name="add_note">إضافة ملاحظة</string>
@@ -66,6 +70,18 @@
     <string name="empty_search_title">لا توجد نتائج مطابقة</string>
     <string name="empty_search_body">جرّب إزالة التصفية أو البحث بكلمة أخرى.</string>
 
+    <!-- Bookshelf -->
+    <string name="bookshelf_title">مكتبتي</string>
+    <string name="bookshelf_empty_title">لا توجد كتب على رفك بعد</string>
+    <string name="bookshelf_empty_body">ستظهر كتبك تلقائياً بمجرد حفظ أول ملاحظة أو اقتباس.</string>
+    <string name="bookshelf_notes_count">%1$d ملاحظات</string>
+    <string name="bookshelf_actions_ratio">%1$d/%2$d مُطبّقة</string>
+    <string name="bookshelf_rename_title">تعديل بيانات الكتاب</string>
+    <string name="bookshelf_renamed">تم تحديث الكتاب لكل ملاحظاته</string>
+    <string name="bookshelf_delete_title">حذف الكتاب وكل ملاحظاته؟</string>
+    <string name="bookshelf_delete_body">سيتم حذف جميع الملاحظات (%1$d) من كتاب «%2$s».</string>
+    <string name="bookshelf_deleted">تم حذف الكتاب</string>
+
     <!-- Action Hub -->
     <string name="action_hub_title">مركز التطبيق</string>
     <string name="action_progress">تم تطبيق %1$d من %2$d</string>
@@ -75,18 +91,50 @@
     <string name="empty_actions_title">لا توجد خطوات عملية بعد</string>
     <string name="empty_actions_body">احفظ الملاحظة كـ \"خطوة عملية\" أو اضغط \"تحويل لمهمة\" لتحويل قراءتك إلى نتائج ملموسة.</string>
 
+    <!-- Daily Review -->
+    <string name="review_banner_title">مراجعة قبس اليوم</string>
+    <string name="review_banner_due">%1$d فكرة جاهزة للمراجعة</string>
+    <string name="review_start">مراجعة</string>
+    <string name="review_remembered">تثبيت الفكرة</string>
+    <string name="review_later">ذكّرني غداً</string>
+    <string name="review_interval_label">المراجعة القادمة بعد %1$d أيام</string>
+    <string name="review_all_caught_up">أنهيت مراجعة اليوم بالكامل!</string>
+    <string name="review_notif_channel">مراجعة قبس اليومية</string>
+    <string name="review_notif_channel_desc">تذكير يومي هادئ يعرض فكرة من كتبك.</string>
+    <string name="review_notif_title">قبس اليوم من %1$s</string>
+    <string name="review_settings_title">إشعار المراجعة اليومية</string>
+    <string name="review_settings_enable">تفعيل التذكير اليومي الهادئ</string>
+    <string name="review_settings_time">وقت التذكير: %1$02d:00</string>
+    <string name="review_settings_hint">يرسل إشعاراً لطيفاً واحداً يومياً بدون استهلاك للبطارية.</string>
+
+    <!-- Quote Card Sharing -->
+    <string name="share_card_title">مشاركة بطاقة اقتباس</string>
+    <string name="share_card_paper">ورقي دافئ</string>
+    <string name="share_card_dark">داكن وكهرماني</string>
+    <string name="share_card_action">مشاركة الصورة</string>
+    <string name="share_card_error">تعذّر إنشاء صورة الاقتباس</string>
+
     <!-- Knowledge Graph -->
     <string name="graph_title">خريطة الروابط</string>
     <string name="graph_view_visual">خريطة</string>
     <string name="graph_view_topics">المواضيع</string>
+    <string name="graph_show_notes">إظهار الملاحظات</string>
+    <string name="graph_search_hint">تصفية الخريطة…</string>
     <string name="graph_legend_book">كتاب</string>
     <string name="graph_legend_topic">موضوع</string>
     <string name="graph_legend_note">ملاحظة</string>
-    <string name="graph_tap_hint">اضغط على أي عقدة لعرض الأفكار المرتبطة بها. اسحب للتحريك.</string>
+    <string name="graph_tap_hint">كبّر بإصبعيك، اسحب للتحريك، واضغط على أي عقدة لعرض تفاصيلها.</string>
     <string name="graph_empty_title">خريطتك بانتظار أفكارك</string>
     <string name="graph_empty_body">أضف ملاحظات بوسوم مشتركة بين الكتب (مثل: العادات أو التركيز) لتظهر الروابط هنا.</string>
     <string name="graph_links_count">%1$d مرتبطة</string>
     <string name="graph_reset">إعادة ضبط</string>
+
+    <!-- Widget Settings -->
+    <string name="widget_settings_title">تخصيص الـ Widget</string>
+    <string name="widget_mode_all">جميع الملاحظات</string>
+    <string name="widget_mode_actions">خطوات عملية قيد التطبيق</string>
+    <string name="widget_mode_book">كتاب محدد</string>
+    <string name="widget_pick_book">اختر الكتاب</string>
 
     <!-- Settings & Backup -->
     <string name="settings_title">الإعدادات والنسخ الاحتياطي</string>
@@ -94,12 +142,18 @@
     <string name="stats_notes">الملاحظات</string>
     <string name="stats_applied">المُطبّقة</string>
     <string name="stats_topics">المواضيع</string>
-    <string name="backup_section">النسخة الاحتياطية المحلية (JSON)</string>
+    <string name="backup_section">النسخ الاحتياطي واستيراد ReadEra</string>
     <string name="export_json">تصدير نسخة احتياطية (JSON)</string>
     <string name="import_json">استيراد نسخة احتياطية (JSON)</string>
+    <string name="import_readera_txt">استيراد ملف ملاحظات ReadEra (TXT)</string>
+    <string name="readera_import_dialog_title">استيراد ملاحظات ReadEra</string>
+    <string name="readera_import_found">تم العثور على %1$d اقتباس في الملف</string>
+    <string name="readera_default_book_hint">اسم الكتاب الافتراضي (إذا لم يوجد بالملف)</string>
+    <string name="readera_import_button">استيراد %1$d ملاحظة</string>
+    <string name="readera_import_empty">لم يتم العثور على اقتباسات داخل الملف النصي.</string>
     <string name="backup_export_ok">تم تصدير %1$d ملاحظة</string>
     <string name="backup_import_ok">تم استيراد %1$d ملاحظة جديدة (تم تخطي %2$d مكررة)</string>
-    <string name="backup_error">تعذّرت قراءة ملف النسخة الاحتياطية</string>
+    <string name="backup_error">تعذّرت قراءة الملف</string>
     <string name="readera_guide_title">كيف تحفظ الملاحظات من ReadEra</string>
     <string name="readera_step_1">1. افتح أي كتاب في ReadEra وحدّد النص الذي يعجبك.</string>
     <string name="readera_step_2">2. اضغط على «مشاركة» من قائمة ReadEra ثم اختر «قبسي».</string>

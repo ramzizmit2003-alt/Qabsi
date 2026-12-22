@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object BackupManager {
-    private const val BACKUP_VERSION = 1
+    private const val BACKUP_VERSION = 2
 
     fun serializeToJson(notes: List<NoteEntity>): String {
         val root = JSONObject()
@@ -25,6 +25,9 @@ object BackupManager {
             obj.put("isActionDone", note.isActionDone)
             if (note.completedAt != null) obj.put("completedAt", note.completedAt)
             obj.put("createdAt", note.createdAt)
+            obj.put("reviewIntervalDays", note.reviewIntervalDays)
+            obj.put("nextReviewAt", note.nextReviewAt)
+            obj.put("reviewCount", note.reviewCount)
             arr.put(obj)
         }
         root.put("notes", arr)
@@ -35,6 +38,7 @@ object BackupManager {
         val root = JSONObject(jsonText)
         val arr = root.getJSONArray("notes")
         val list = mutableListOf<NoteEntity>()
+        val now = System.currentTimeMillis()
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
             val content = obj.optString("content", "").trim()
@@ -53,7 +57,10 @@ object BackupManager {
                     completedAt = if (obj.has("completedAt") && !obj.isNull("completedAt")) {
                         obj.optLong("completedAt")
                     } else null,
-                    createdAt = obj.optLong("createdAt", System.currentTimeMillis())
+                    createdAt = obj.optLong("createdAt", now),
+                    reviewIntervalDays = obj.optInt("reviewIntervalDays", 1).coerceAtLeast(1),
+                    nextReviewAt = obj.optLong("nextReviewAt", now),
+                    reviewCount = obj.optInt("reviewCount", 0).coerceAtLeast(0)
                 )
             )
         }

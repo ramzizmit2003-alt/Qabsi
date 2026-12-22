@@ -27,4 +27,13 @@ interface NoteDao {
 
     @Delete
     suspend fun deleteNote(note: NoteEntity)
+
+    @Query("UPDATE notes SET bookTitle = :newTitle, bookCategory = :newCategory WHERE bookTitle = :oldTitle")
+    suspend fun updateBookDetails(oldTitle: String, newTitle: String, newCategory: String)
+
+    @Query("DELETE FROM notes WHERE bookTitle = :bookTitle")
+    suspend fun deleteBookNotes(bookTitle: String)
+
+    @Query("UPDATE notes SET isActionDone = 1, completedAt = :completedAt WHERE id = :noteId")
+    suspend fun markActionDoneById(noteId: Long, completedAt: Long)
 }

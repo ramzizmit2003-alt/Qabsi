@@ -33,18 +33,32 @@ object GraphLogic {
      * Builds a clean, deterministic Knowledge Graph connecting:
      *  - Books (inner ring)
      *  - Shared / saved Topics (middle ring)
-     *  - Notes (outer ring)
-     * Pure Kotlin with zero Android dependencies so it is easily unit tested.
+     *  - Notes (outer ring, optionally hidden when showNotes = false)
      */
-    fun buildGraph(notes: List<NoteEntity>): KnowledgeGraphData {
-        if (notes.isEmpty()) {
+    fun buildGraph(
+        notes: List<NoteEntity>,
+        showNotes: Boolean = true,
+        query: String = ""
+    ): KnowledgeGraphData {
+        val q = query.trim().lowercase().trimStart('#')
+        val activeNotes = if (q.isEmpty()) {
+            notes
+        } else {
+            notes.filter {
+                it.bookTitle.lowercase().contains(q) ||
+                    it.tags.lowercase().contains(q) ||
+                    it.content.lowercase().contains(q)
+            }
+        }
+
+        if (activeNotes.isEmpty()) {
             return KnowledgeGraphData(emptyList(), emptyList(), emptyMap())
         }
 
         val topicGroups = linkedMapOf<String, MutableList<NoteEntity>>()
         val bookGroups = linkedMapOf<String, MutableList<NoteEntity>>()
 
-        notes.forEach { note ->
+        activeNotes.forEach { note ->
             val bookKey = note.bookTitle.trim()
             if (bookKey.isNotEmpty()) {
                 bookGroups.getOrPut(bookKey) { mutableListOf() }.add(note)
@@ -65,7 +79,6 @@ object GraphLogic {
             }
         }
 
-        // Inner ring: Books
         val bookList = bookGroups.entries.toList()
         val bookRadius = if (bookList.size == 1) 0f else 135f
         bookList.forEachIndexed { idx, (bookTitle, bookNotes) ->
@@ -82,10 +95,9 @@ object GraphLogic {
             )
         }
 
-        // Middle ring: Topics (tags)
         val sortedTopics = topicGroups.entries
             .sortedByDescending { it.value.size }
-            .take(18)
+            .take(20)
         val topicRadius = 275f
         sortedTopics.forEachIndexed { idx, (tag, tagNotes) ->
             val angle = (2.0 * PI * idx / sortedTopics.size.coerceAtLeast(1)) - PI / 4.0
@@ -108,34 +120,35 @@ object GraphLogic {
             }
         }
 
-        // Outer ring: Notes (capped at 36 for readability on phone canvas)
-        val visibleNotes = notes.take(36)
-        val noteRadius = 400f
-        visibleNotes.forEachIndexed { idx, note ->
-            val angle = (2.0 * PI * idx / visibleNotes.size.coerceAtLeast(1))
-            val noteId = "note:${note.id}"
-            val shortLabel = note.content.trim().take(24).let {
-                if (note.content.trim().length > 24) "$it…" else it
-            }
-            nodes.add(
-                GraphNode(
-                    id = noteId,
-                    label = shortLabel,
-                    kind = GraphNodeKind.NOTE,
-                    x = (noteRadius * cos(angle)).toFloat(),
-                    y = (noteRadius * sin(angle)).toFloat(),
-                    linkedNoteIds = listOf(note.id)
+        if (showNotes) {
+            val visibleNotes = activeNotes.take(36)
+            val noteRadius = 400f
+            visibleNotes.forEachIndexed { idx, note ->
+                val angle = (2.0 * PI * idx / visibleNotes.size.coerceAtLeast(1))
+                val noteId = "note:${note.id}"
+                val shortLabel = note.content.trim().take(24).let {
+                    if (note.content.trim().length > 24) "$it…" else it
+                }
+                nodes.add(
+                    GraphNode(
+                        id = noteId,
+                        label = shortLabel,
+                        kind = GraphNodeKind.NOTE,
+                        x = (noteRadius * cos(angle)).toFloat(),
+                        y = (noteRadius * sin(angle)).toFloat(),
+                        linkedNoteIds = listOf(note.id)
+                    )
                 )
-            )
-            val tags = TagUtils.displayTags(note.tags).map { it.lowercase() }
-            val attachedTopicIds = tags.mapNotNull { t ->
-                val tid = "topic:$t"
-                if (sortedTopics.any { it.key == t }) tid else null
-            }
-            if (attachedTopicIds.isNotEmpty()) {
-                attachedTopicIds.forEach { addEdge(noteId, it) }
-            } else if (note.bookTitle.isNotBlank()) {
-                addEdge(noteId, "book:${note.bookTitle.trim()}")
+                val tags = TagUtils.displayTags(note.tags).map { it.lowercase() }
+                val attachedTopicIds = tags.mapNotNull { t ->
+                    val tid = "topic:$t"
+                    if (sortedTopics.any { it.key == t }) tid else null
+                }
+                if (attachedTopicIds.isNotEmpty()) {
+                    attachedTopicIds.forEach { addEdge(noteId, it) }
+                } else if (note.bookTitle.isNotBlank()) {
+                    addEdge(noteId, "book:${note.bookTitle.trim()}")
+                }
             }
         }
 
@@ -147,7 +160,7 @@ object GraphLogic {
         return KnowledgeGraphData(nodes, edges, sortedTopicMap)
     }
 
-    /** Computes a stable deduplication signature for JSON import. */
+    /** Computes a stable deduplication signature for JSON/TXT import. */
     fun noteSignature(bookTitle: String, content: String): String {
         return "${bookTitle.trim().lowercase()}::${content.trim().replace(Regex("\\s+"), " ").lowercase()}"
     }

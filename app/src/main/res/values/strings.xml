@@ -5,10 +5,13 @@
     <string name="widget_description">Shows a saved spark or quote from your books.</string>
     <string name="widget_empty_title">Your reading shelf is empty</string>
     <string name="widget_empty_body">Share a quote from ReadEra or add a note inside Qabsi.</string>
+    <string name="widget_empty_actions">No pending action items left.</string>
     <string name="widget_next">Next</string>
+    <string name="widget_done">Done ✓</string>
 
     <!-- Navigation -->
     <string name="tab_notes">Notes</string>
+    <string name="tab_books">Books</string>
     <string name="tab_actions">Actions</string>
     <string name="tab_graph">Graph</string>
     <string name="tab_settings">Settings</string>
@@ -19,6 +22,7 @@
     <string name="delete">Delete</string>
     <string name="edit">Edit</string>
     <string name="close">Close</string>
+    <string name="share">Share</string>
     <string name="search_hint">Search quotes, books, or #tags…</string>
     <string name="all">All</string>
     <string name="add_note">Add Note</string>
@@ -66,6 +70,18 @@
     <string name="empty_search_title">No matching notes</string>
     <string name="empty_search_body">Try clearing your filters or searching another keyword.</string>
 
+    <!-- Bookshelf -->
+    <string name="bookshelf_title">Bookshelf</string>
+    <string name="bookshelf_empty_title">No books on your shelf</string>
+    <string name="bookshelf_empty_body">Books appear here automatically as soon as you save your first note.</string>
+    <string name="bookshelf_notes_count">%1$d notes</string>
+    <string name="bookshelf_actions_ratio">%1$d/%2$d applied</string>
+    <string name="bookshelf_rename_title">Edit book details</string>
+    <string name="bookshelf_renamed">Book updated across all notes</string>
+    <string name="bookshelf_delete_title">Delete book and notes?</string>
+    <string name="bookshelf_delete_body">This will delete all %1$d notes from \"%2$s\".</string>
+    <string name="bookshelf_deleted">Book deleted</string>
+
     <!-- Action Hub -->
     <string name="action_hub_title">Action Hub</string>
     <string name="action_progress">%1$d of %2$d applied</string>
@@ -75,18 +91,50 @@
     <string name="empty_actions_title">No action items yet</string>
     <string name="empty_actions_body">Save a note as \"Action\" or tap \"Make Action\" on any note to turn reading into real habits.</string>
 
+    <!-- Daily Review -->
+    <string name="review_banner_title">Daily Spark Review</string>
+    <string name="review_banner_due">%1$d ready to revisit</string>
+    <string name="review_start">Review</string>
+    <string name="review_remembered">Pin Idea</string>
+    <string name="review_later">Remind Tomorrow</string>
+    <string name="review_interval_label">Next in %1$d days</string>
+    <string name="review_all_caught_up">All caught up for today!</string>
+    <string name="review_notif_channel">Daily Spark Review</string>
+    <string name="review_notif_channel_desc">Quiet daily reminder with one idea from your books.</string>
+    <string name="review_notif_title">Your daily spark from %1$s</string>
+    <string name="review_settings_title">Daily Review Reminder</string>
+    <string name="review_settings_enable">Quiet daily reminder</string>
+    <string name="review_settings_time">Reminder hour: %1$02d:00</string>
+    <string name="review_settings_hint">Sends one gentle notification per day without exact-alarm pressure.</string>
+
+    <!-- Quote Card Sharing -->
+    <string name="share_card_title">Share Quote Card</string>
+    <string name="share_card_paper">Warm Paper</string>
+    <string name="share_card_dark">Obsidian Gold</string>
+    <string name="share_card_action">Share Image</string>
+    <string name="share_card_error">Could not generate quote card</string>
+
     <!-- Knowledge Graph -->
     <string name="graph_title">Knowledge Graph</string>
     <string name="graph_view_visual">Graph</string>
     <string name="graph_view_topics">Topics</string>
+    <string name="graph_show_notes">Show notes</string>
+    <string name="graph_search_hint">Filter graph…</string>
     <string name="graph_legend_book">Book</string>
     <string name="graph_legend_topic">Topic</string>
     <string name="graph_legend_note">Note</string>
-    <string name="graph_tap_hint">Tap a node to inspect linked ideas. Drag to pan.</string>
+    <string name="graph_tap_hint">Pinch to zoom, drag to pan, tap a node to inspect.</string>
     <string name="graph_empty_title">Your graph is waiting</string>
     <string name="graph_empty_body">Add notes with shared topics (like habits or focus) across books to reveal connections.</string>
     <string name="graph_links_count">%1$d linked</string>
     <string name="graph_reset">Reset view</string>
+
+    <!-- Widget Settings -->
+    <string name="widget_settings_title">Home Screen Widget</string>
+    <string name="widget_mode_all">All notes</string>
+    <string name="widget_mode_actions">Pending actions only</string>
+    <string name="widget_mode_book">Specific book</string>
+    <string name="widget_pick_book">Widget book</string>
 
     <!-- Settings & Backup -->
     <string name="settings_title">Settings &amp; Backup</string>
@@ -94,12 +142,18 @@
     <string name="stats_notes">Notes</string>
     <string name="stats_applied">Applied</string>
     <string name="stats_topics">Topics</string>
-    <string name="backup_section">Local Backup (JSON)</string>
+    <string name="backup_section">Backup &amp; ReadEra Import</string>
     <string name="export_json">Export JSON backup</string>
     <string name="import_json">Import JSON backup</string>
+    <string name="import_readera_txt">Import ReadEra TXT quotes</string>
+    <string name="readera_import_dialog_title">Import ReadEra TXT</string>
+    <string name="readera_import_found">Found %1$d passages in file</string>
+    <string name="readera_default_book_hint">Fallback book title (if missing in file)</string>
+    <string name="readera_import_button">Import %1$d notes</string>
+    <string name="readera_import_empty">No passages found in this text file.</string>
     <string name="backup_export_ok">Exported %1$d notes</string>
     <string name="backup_import_ok">Imported %1$d new notes (%2$d skipped)</string>
-    <string name="backup_error">Could not process backup file</string>
+    <string name="backup_error">Could not process file</string>
     <string name="readera_guide_title">How to capture from ReadEra</string>
     <string name="readera_step_1">1. Open any book in ReadEra and select a passage.</string>
     <string name="readera_step_2">2. Tap Share in ReadEra\'s popup menu and pick Qabsi.</string>

@@ -1,5 +1,6 @@
 package com.qabsi.app.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,14 +27,17 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -54,11 +59,15 @@ import com.qabsi.app.R
 import com.qabsi.app.data.NoteEntity
 import com.qabsi.app.model.BookCategory
 import com.qabsi.app.model.NoteType
+import com.qabsi.app.model.ReviewLogic
 import com.qabsi.app.model.TagUtils
+import com.qabsi.app.share.QuoteCardRenderer
+import com.qabsi.app.share.QuoteCardStyle
 
 @Composable
 fun NotesScreen(
     notes: List<NoteEntity>,
+    dueReviewNotes: List<NoteEntity>,
     bookTitles: List<String>,
     searchQuery: String,
     selectedType: String?,
@@ -69,9 +78,14 @@ fun NotesScreen(
     onEditNote: (NoteEntity) -> Unit,
     onDeleteNote: (NoteEntity) -> Unit,
     onConvertToAction: (NoteEntity) -> Unit,
+    onReviewRemembered: (NoteEntity) -> Unit,
+    onReviewSnooze: (NoteEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     var pendingDelete by remember { mutableStateOf<NoteEntity?>(null) }
+    var shareTarget by remember { mutableStateOf<NoteEntity?>(null) }
+    var showReviewDialog by remember { mutableStateOf(false) }
 
     val filtered = remember(notes, searchQuery, selectedType, selectedBook) {
         val q = searchQuery.trim().lowercase().trimStart('#')
@@ -88,6 +102,44 @@ fun NotesScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
+        if (dueReviewNotes.isNotEmpty() && selectedBook == null && searchQuery.isBlank()) {
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.review_banner_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = stringResource(R.string.review_banner_due, dueReviewNotes.size),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                    Button(
+                        onClick = { showReviewDialog = true },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(stringResource(R.string.review_start))
+                    }
+                }
+            }
+        }
+
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onSearchChange,
@@ -104,7 +156,7 @@ fun NotesScreen(
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp)
         )
 
         Row(
@@ -128,7 +180,7 @@ fun NotesScreen(
             }
         }
 
-        if (bookTitles.size > 1) {
+        if (bookTitles.size > 1 || selectedBook != null) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -174,6 +226,7 @@ fun NotesScreen(
                         note = note,
                         onEdit = { onEditNote(note) },
                         onDelete = { pendingDelete = note },
+                        onShareCard = { shareTarget = note },
                         onConvertToAction = { onConvertToAction(note) },
                         onTagClick = { tag -> onSearchChange("#$tag") }
                     )
@@ -207,6 +260,124 @@ fun NotesScreen(
             }
         )
     }
+
+    shareTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { shareTarget = null },
+            title = { Text(stringResource(R.string.share_card_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "“${target.content}”",
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 4
+                    )
+                    Button(
+                        onClick = {
+                            try {
+                                QuoteCardRenderer.shareQuoteCard(context, target, QuoteCardStyle.PAPER)
+                            } catch (_: Exception) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.share_card_error),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            shareTarget = null
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.share_card_paper))
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            try {
+                                QuoteCardRenderer.shareQuoteCard(context, target, QuoteCardStyle.OBSIDIAN_GOLD)
+                            } catch (_: Exception) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.share_card_error),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            shareTarget = null
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.share_card_dark))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { shareTarget = null }) {
+                    Text(stringResource(R.string.close))
+                }
+            }
+        )
+    }
+
+    if (showReviewDialog) {
+        val currentDue = dueReviewNotes.firstOrNull()
+        AlertDialog(
+            onDismissRequest = { showReviewDialog = false },
+            title = { Text(stringResource(R.string.review_banner_title)) },
+            text = {
+                if (currentDue == null) {
+                    Text(stringResource(R.string.review_all_caught_up))
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = currentDue.bookTitle,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "“${currentDue.content}”",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        if (currentDue.personalNote.isNotBlank()) {
+                            Text(
+                                text = currentDue.personalNote,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        val nextDays = ReviewLogic.nextIntervalDays(currentDue.reviewIntervalDays)
+                        Text(
+                            text = stringResource(R.string.review_interval_label, nextDays),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                if (currentDue != null) {
+                    Button(
+                        onClick = { onReviewRemembered(currentDue) },
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(stringResource(R.string.review_remembered))
+                    }
+                } else {
+                    TextButton(onClick = { showReviewDialog = false }) {
+                        Text(stringResource(R.string.close))
+                    }
+                }
+            },
+            dismissButton = {
+                if (currentDue != null) {
+                    TextButton(onClick = { onReviewSnooze(currentDue) }) {
+                        Text(stringResource(R.string.review_later))
+                    }
+                }
+            }
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -215,6 +386,7 @@ fun NoteCard(
     note: NoteEntity,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onShareCard: () -> Unit,
     onConvertToAction: () -> Unit,
     onTagClick: (String) -> Unit
 ) {
@@ -330,31 +502,35 @@ fun NoteCard(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (type != NoteType.ACTION) {
-                        TextButton(onClick = onConvertToAction) {
+                        IconButton(onClick = onConvertToAction, modifier = Modifier.size(34.dp)) {
                             Icon(
                                 Icons.Outlined.Bolt,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.mark_as_action),
-                                style = MaterialTheme.typography.labelSmall
+                                contentDescription = stringResource(R.string.mark_as_action),
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
-                    IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = onShareCard, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.share),
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                    IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
                         Icon(
                             Icons.Outlined.Edit,
                             contentDescription = stringResource(R.string.edit),
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(17.dp)
                         )
                     }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
                         Icon(
                             Icons.Outlined.DeleteOutline,
                             contentDescription = stringResource(R.string.delete),
                             tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(17.dp)
                         )
                     }
                 }
